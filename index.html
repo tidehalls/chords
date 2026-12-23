@@ -66,11 +66,13 @@ svg{display:block;width:100%;height:auto}
 <div><h2>Best switches in a minute</h2><div class="rows" id="best"></div><p class="soft" id="bestNote"></p></div>
 </div></section>
 <style>
+.moves{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.moves button{border:1.5px solid var(--mark);color:var(--mark);font-weight:700}
 .lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px;margin-top:18px}
 .lib button{padding:0;font-weight:700;font-size:20px}
 .set{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;margin-top:14px}.set label{display:flex;gap:10px;align-items:center;min-height:44px}
 .set input[type=checkbox]{width:22px;height:22px;accent-color:#1f6468}.set input[type=range]{width:170px;height:44px;accent-color:#1f6468}
 </style>
+<section class="band" style="padding-top:0"><div class="in"><h2>Learn the moves</h2><p class="soft">Watch where each finger goes between two chords, in slow motion.</p><div class="moves" id="moves"></div></div></section>
 <section class="band" style="padding-top:0"><div class="in"><h2>Chords</h2><p class="soft">Tap one to hear it. Numbers are fingers: 1 index, 2 middle, 3 ring, 4 pinky. ○ is open, × is not played.</p><div class="lib" id="lib"></div></div></section>
 <section class="band" style="padding-top:0"><div class="in"><h2>Settings</h2><div class="set">
 <label for="bpm">Tempo <input type="range" id="bpm" min="40" max="120" step="5"> <b id="bpmOut"></b></label>
@@ -93,7 +95,7 @@ svg{display:block;width:100%;height:auto}
 #stage button.next{width:min(27vw,140px,19dvh);opacity:.8;font-size:20px}
 .str{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,430px)}.str button{background:#fff;color:#134247;font-size:32px;font-weight:700;min-height:92px;line-height:1.1}.str small{display:block;font-size:14px;font-weight:500}
 .cnt{text-align:center}.cnt div{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}.cnt output{font-size:84px;font-weight:700;line-height:1;min-width:120px}.cnt div button{font-size:32px;width:64px;height:64px;background:#fff;color:#134247;font-weight:700}
-.mics{display:flex;justify-content:center;gap:6px;margin-bottom:12px}#lvlBtn{font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.mics{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:12px}#lvlBtn{font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .pair{display:flex;justify-content:center;gap:clamp(12px,5vw,56px)}.pair .n{border-radius:16px;padding:10px 8px 6px!important;border:3px solid transparent;opacity:.4;transition:opacity .12s,background .12s}.pair .now{opacity:1;border-color:var(--sun);background:var(--deep)}.pair .got{animation:got .45s}@keyframes got{0%{background:var(--sun);opacity:1}100%{background:transparent}}
 .tally{font-size:22px;font-weight:700;margin:12px 0 0!important}
 #mic[aria-pressed=true]{background:#fff;color:#134247;font-weight:700}
@@ -113,8 +115,32 @@ svg{display:block;width:100%;height:auto}
 <div id="stage"></div>
 <div class="beats" id="beats" aria-hidden="true"></div>
 <div class="tempo" id="tempo"><button class="line" id="slow" aria-label="Slower">−</button><b id="bpm2"></b><button class="line" id="fast" aria-label="Faster">+</button></div>
-<div class="mics" id="mics"><button class="line" id="mic" aria-pressed="false">Listen with microphone</button><button id="lvlBtn"></button></div>
+<div class="mics" id="mics"><button class="line" id="mic" aria-pressed="false">Listen with microphone</button><button id="lvlBtn"></button><button class="line" id="showMove">Learn the move</button></div>
 <div class="ctl"><button class="line" id="back">Back</button><button class="go" id="pause">Pause</button><button class="line" id="skip">Skip</button></div>
+</main>
+
+<main id="move" class="sea" hidden>
+<style>
+#move{min-height:100dvh;padding:var(--top) max(4vw,16px) calc(18px + env(safe-area-inset-bottom,0px))}#move .art{opacity:.35}
+.mv{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px clamp(20px,4vw,56px);max-width:1160px;margin:auto;align-items:center}
+#cv{display:block;width:100%;height:min(58dvh,600px);touch-action:pan-y}
+#cap{text-align:center;font-weight:700;font-size:20px;min-height:1.5em}
+#scrub{width:100%;height:44px;accent-color:var(--sun);margin:0}
+.keys{list-style:none;margin:0 0 18px;padding:0}.keys li{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:17px}.keys b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#14272a;flex:none}
+#tips{margin:0;padding-left:1.2em}#tips li{margin-bottom:12px;font-size:17px}#tips li::marker{color:var(--sun);font-weight:700}
+.mv h3{margin:0 0 6px;font-size:18px}.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.opts .seg{margin:0}
+@media(max-width:760px){.mv{grid-template-columns:minmax(0,1fr)}#cv{height:min(40dvh,380px)}}
+</style>
+<svg class="art" aria-hidden="true"><use href="#art"/></svg>
+<div class="top"><h2 id="mvT" tabindex="-1" style="outline:0"></h2><button class="line" id="mvClose"></button></div>
+<div class="mv"><div>
+<canvas id="cv" role="img"></canvas>
+<p id="cap"></p>
+<input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Move through the animation">
+<div class="opts"><button class="go" id="mvPlay" style="min-width:110px"></button>
+<div class="seg" role="group" aria-label="Technique"><button data-way="clean">Clean move</button><button data-way="miss">Common mistake</button></div>
+<button class="line" id="mvSpeed"></button><button class="line" id="mvTilt"></button><button class="line" id="mvSound"></button></div>
+</div><div><h3>What each finger does</h3><ul class="keys" id="keys"></ul><h3>Tips</h3><ol id="tips"></ol></div></div>
 </main>
 
 <script>{
@@ -223,6 +249,7 @@ const w=[];for(let i=6;i>=0;i--){const x=new Date;x.setDate(x.getDate()-i);w.pus
 const mx=Math.max(12,...w.map(x=>x[1]));$('week').innerHTML=w.map(([a,m])=>`<div>${m||''}<i class="${m?'':'z'}" style="height:${m/mx*80}px"></i>${a}</div>`).join('');
 const b=best(),top=Math.max(30,...Object.values(b));$('best').innerHTML=s.pairs.map(p=>`<div><b>${pretty(p)}</b><span><i style="width:${(b[p]||0)/top*100}%"></i></span><span>${b[p]||'–'}</span></div>`).join('');
 $('bestNote').textContent=s.pairs.some(p=>b[p])?'Beat one of these today.':"You'll enter a count after each pair. Your best shows up here.";
+$('moves').innerHTML=[...new Set(Object.values(SETS).flatMap(x=>x.pairs))].map(p=>`<button data-move="${p}">${pretty(p)}</button>`).join('');
 $('lib').innerHTML=Object.keys(CH).map(c=>btn(c)).join('');
 $('meter').innerHTML='Beats per chord '+[4,5,7].map(m=>`<button data-meter="${m}" aria-pressed="${m===P.meter}">${m}</button>`).join('');
 $('bpm').value=P.bpm;$('click').checked=P.click;$('lefty').checked=P.lefty;tempo()}
@@ -236,7 +263,7 @@ function begin(r){const st=steps();S={st,i:0,left:st[0].t,lead:0,on:true,count:n
 if(r)draw();else enter(0);wake(true);last=performance.now()}
 function enter(i){if(i>=S.st.length)return finish();i=Math.max(0,i);const x=S.st[i];Object.assign(S,{i,left:x.t,lead:x.k==='switch'?4:0,count:null,bar:0,base:0,ok:[],msg:ask(x),clear:0,cur:0,hits:0,on:true});if(!hears(x))closeMic();else if(mic){mic.at=0;mic.lv=[];mic.spec=[]}if(mic&&x.k==='check')S.left=x.t=Math.max(x.t,30);beatReset();draw();if(!mic&&wants())setTimeout(()=>{if(wants())openMic()},80);$('ttl').focus({preventScroll:true})}
 function draw(){shown='';const x=S.st[S.i],g=$('stage');$('ttl').textContent=x.h;$('tip').textContent=x.p;$('where2').textContent=`Step ${S.i+1} of ${S.st.length}`;
-$('beats').innerHTML='<i></i>'.repeat(P.meter);$('beats').hidden=$('tempo').hidden=x.k!=='play';$('mics').hidden=!hears(x);$('lvlBtn').hidden=!mic||S.count!==null;$('lvlBtn').textContent=P.showMic?'Hide level':'Show level';$('mic').textContent=mic?'Listening. Tap to stop':'Listen with microphone';$('mic').setAttribute('aria-pressed',!!mic);$('time').hidden=S.count!==null;$('back').disabled=S.i===0;$('back').style.opacity=S.i?1:.4;
+$('beats').innerHTML='<i></i>'.repeat(P.meter);$('beats').hidden=$('tempo').hidden=x.k!=='play';$('mics').hidden=!hears(x);$('showMove').hidden=x.k!=='switch'||S.count!==null;$('lvlBtn').hidden=!mic||S.count!==null;$('lvlBtn').textContent=P.showMic?'Hide level':'Show level';$('mic').textContent=mic?'Listening. Tap to stop':'Listen with microphone';$('mic').setAttribute('aria-pressed',!!mic);$('time').hidden=S.count!==null;$('back').disabled=S.i===0;$('back').style.opacity=S.i?1:.4;
 if(S.count!==null){$('tip').textContent=S.heard?`I heard ${S.heard}. Lower it if some weren't clean.`:'How many clean switches did you get?';const b=best()[x.c];g.innerHTML=`<div class="cnt"><div><button id="less" aria-label="One fewer">−</button><output id="num">${S.count}</output><button id="more" aria-label="One more">+</button></div><p>${b?'Your best is '+b+'.':'This is your first count for this pair.'}</p></div>`}
 else if(x.k==='tune')g.innerHTML='<div class="str">'+OPEN.map((m,i)=>`<button data-m="${m}">${NM[i]}<small>${['6th, thickest','5th','4th','3rd','2nd','1st, thinnest'][i]}</small></button>`).join('')+'</div>';
 else if(x.k==='check'){g.innerHTML=checkView(x.c);marks()}
@@ -265,6 +292,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(b.dataset.ch)strum(b.dataset.ch);else if(b.dataset.m)pluck(+b.dataset.m,0,.5);
 else if(b.dataset.set){P.set=b.dataset.set;ls.set('chord-prefs',P);home()}
 else if(b.dataset.meter){P.meter=+b.dataset.meter;ls.set('chord-prefs',P);home()}
+else if(b.dataset.move)openMove(b.dataset.move);else if(b.dataset.way){V.way=b.dataset.way;mvUI()}
+else if(id==='mvClose')closeMove();else if(id==='mvPlay'){V.play=!V.play;mvUI()}else if(id==='mvSpeed'){V.speed=(V.speed+1)%3;mvUI()}else if(id==='mvTilt'){V.tilt=1-V.tilt;mvUI()}else if(id==='mvSound'){V.sound=!V.sound;mvUI()}
+else if(id==='showMove'&&S)openMove(S.st[S.i].c);
 else if(id==='start')begin();else if(id==='end')quit();else if(!S){}
 else if(id==='slow')setBpm(P.bpm-5);else if(id==='fast')setBpm(P.bpm+5);
 else if(id==='less'||id==='more'){S.count=Math.max(0,S.count+(id==='more'?1:-1));$('num').textContent=S.count}
@@ -277,6 +307,91 @@ $('export').onclick=backup;$('import').onclick=()=>$('file').click();$('file').o
 $('click').onchange=e=>{P.click=e.target.checked;ls.set('chord-prefs',P)};
 $('lefty').onchange=e=>{P.lefty=e.target.checked;ls.set('chord-prefs',P);home()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseNow();lock=null}else if(S)wake(true)});
+// ---- Learn the move: a small 3D fretboard drawn on canvas. X runs across the strings, Y along the neck, Z is height above it.
+const TIPS={'Em-Am':['Fingers 2 and 3 keep their shape and shift one string over. Treat them as one unit.','Land 2 and 3 first, then drop your index just behind the 1st fret.','Going back to Em, only the pair matters. Let your index float.'],
+'E-Am':["It's the same shape, one string over. Your fingers never change position relative to each other.",'Lift all three together, barely off the strings.',"Don't place fingers one by one. Move your whole hand by one string and land as one."],
+'A-D':['Keep your ring finger on the B string and slide it between the 2nd and 3rd frets. It guides the others.','Ease off the pressure to slide, then press again when you arrive.','Your index and middle land on the 2nd fret on either side of it.'],
+'Am-C':['Your index and middle stay down the whole time. Only your ring finger moves.','Reach across to the 3rd fret of the A string without letting the other two drift.','If the D string sounds dull on C, stand your ring finger up on its tip.'],
+'G-C':['Every finger moves here, so go slowly.','Your ring finger travels farthest, from the thinnest string to the A string. Let it lead.','Easier option: play G with your middle on the A string, ring on low E and pinky on high E. Then your middle and ring just shift one string over for C.'],
+'Am-D':['No finger stays put, so lift all three at the same time.','Aim your ring finger at the 3rd fret of the B string. The other two fall in around it.','Strum D from the 4th string, so the two thickest stay quiet.'],
+'D-Em':["Em doesn't need your index. Let it hover close to the strings.",'Your middle and ring end up side by side on the 2nd fret. Land them as a pair.','Em has four open strings, so it can start ringing while your fingers settle.'],
+'E5-A5':['Same two-finger shape, one string over.','On A5, touch the low E string with the tip of your index to keep it quiet.','Lay your index lightly across the thinner strings to mute them.'],
+'A5-D5':['Your index moves one string over and stays on the 2nd fret.','Swap your middle for your ring finger, which takes the 3rd fret of the B string.','Pick from the 4th string so the low strings stay quiet.'],
+'D5-E5':['Your index stays on the 2nd fret and crosses from the G string to the A string.','Swap your ring for your middle, which lands beside your index.','Hit only the three thickest strings.']};
+const NAMES=['','Index','Middle','Ring','Pinky'],HUE={stay:'#a8ecd0',slide:'#ffe38f',lift:'#ff9c63',swap:'#d5dedd'},SPEED=[['Slow',6.5],['Medium',4],['Fast',2.2]];
+let V=null,mvRaf=0;const mvHand=document.createElement('canvas');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
+function shape(c){const [f,g]=CH[c],o={};for(let i=0;i<6;i++)if(+g[i])o[g[i]]={x:i-2.5,y:(+f[i]-.3)*1.55,s:i,f:+f[i]};return o}
+function plan(p){const [a,b]=p.split('-'),A=shape(a),B=shape(b),out=[];for(const k of[1,2,3,4]){const m=A[k],n=B[k];if(!m&&!n)continue;
+const kind=!m||!n?'swap':m.s===n.s&&m.f===n.f?'stay':m.s===n.s?'slide':'lift';out.push({k,kind,a:m||{...n,off:1},b:n||{...m,off:1}})}return {a,b,fs:out}}
+const ORD=['low E','A','D','G','B','high E'],NTH=n=>['','1st','2nd','3rd','4th'][n],at=q=>`${ORD[q.s]} string, ${NTH(q.f)} fret`;
+function openMove(p){if(S)pauseNow();V={p,...plan(p),u:0,play:!calm,way:'clean',speed:0,tilt:1,tiltNow:1,sound:false,last:performance.now(),back:S?'run':'home'};
+$('home').hidden=$('run').hidden=true;$('move').hidden=false;scrollTo(0,0);$('mvT').textContent=pretty(p);$('mvClose').textContent=S?'Back to practice':'Done';
+$('cv').setAttribute('aria-label',`Animated fretboard showing how your fingers move from ${FULL[V.a]} to ${FULL[V.b]} and back`);
+$('keys').innerHTML=V.fs.map(f=>`<li><b style="background:${HUE[f.kind]}">${f.k}</b><span>${{stay:`${NAMES[f.k]} stays down: ${at(f.a)}`,slide:`${NAMES[f.k]} slides along the ${ORD[f.a.s]} string, ${NTH(f.a.f)} to ${NTH(f.b.f)} fret`,lift:`${NAMES[f.k]} moves from ${at(f.a)} to ${at(f.b)}`,swap:`${NAMES[f.k]} is only used for ${f.a.off?V.b:V.a}: ${at(f.a.off?f.b:f.a)}`}[f.kind]}</span></li>`).join('');
+$('tips').innerHTML=(TIPS[p]||[]).map(t=>`<li>${t}</li>`).join('');mvUI();$('mvT').focus({preventScroll:true});cancelAnimationFrame(mvRaf);mvTick()}
+function closeMove(){cancelAnimationFrame(mvRaf);const to=V.back;V=null;$('move').hidden=true;$(to).hidden=false;
+if(to==='run'&&S){S.on=true;if(S.st[S.i].k==='switch')S.lead=4;beatReset();last=performance.now();draw();if(wants())openMic()}scrollTo(0,to==='home'?$('moves').offsetTop-160:0)}
+function mvUI(){$('mvPlay').textContent=V.play?'Pause':'Play';$('mvSpeed').textContent='Speed: '+SPEED[V.speed][0];$('mvTilt').textContent=V.tilt?'Flat view':'3D view';$('mvSound').textContent=V.sound?'Sound on':'Sound off';
+document.querySelectorAll('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===V.way))}
+// The loop: hold A, move, hold B, move back.
+const HOLD=.23;
+function where(u){const back=u>=.5,v=(back?u-.5:u)*2,h=HOLD*2;return {back,hold:v<h,p:clamp((v-h)/(1-h)),since:v}}
+function finger(f,i,w){const from=w.back?f.b:f.a,to=w.back?f.a:f.b,miss=V.way==='miss';let p=w.p,z,q;
+if(miss){const t0=.1+i*.17;q=clamp((p-t0)/.5);z=Math.sin(Math.PI*clamp((p+.02)/(t0+.52)))*2.3}else{q=clamp((p-.12)/.72);z=Math.sin(Math.PI*clamp((p-.04)/.88))*({stay:0,slide:.1,lift:.6,swap:.6}[f.kind])}
+const e=ease(q),zf=from.off?1:0,zt=to.off?1:0;return {x:from.x+(to.x-from.x)*e,y:from.y+(to.y-from.y)*e,z:Math.max(z,zf+(zt-zf)*e),off:zf+(zt-zf)*e,land:q>=1}}
+function mvCap(w){const [a,b]=w.back?[V.b,V.a]:[V.a,V.b];if(w.hold)return `Hold ${a}`;const st=V.fs.filter(f=>f.kind==='stay').map(f=>f.k),sl=V.fs.find(f=>f.kind==='slide');
+if(V.way==='miss')return w.p<.4?'Fingers fly up off the strings':w.p<.93?'They land one at a time':`${b}, but late`;
+if(w.p<.3)return st.length?`Keep ${st.join(' and ')} down`:sl?`Ease off, keep ${sl.k} on the string`:'Lift together, stay low';
+return w.p<.8?(sl?`Slide ${sl.k}, the rest follow`:st.length?'Move only what has to':'Shift as one'):`Land ${b} together`}
+function mvTick(){if(!V)return;const n=performance.now(),dt=Math.min(.1,(n-V.last)/1000);V.last=n;const was=where(V.u);
+if(V.play){V.u=(V.u+dt/SPEED[V.speed][1])%1;$('scrub').value=V.u*1000;const w=where(V.u);if(V.sound&&w.hold&&!was.hold)strum(w.back?V.b:V.a)}
+V.tiltNow+=(V.tilt-V.tiltNow)*(calm?1:Math.min(1,dt*7));mvDraw();mvRaf=requestAnimationFrame(mvTick)}
+function mvDraw(){const c=$('cv'),W=c.clientWidth,H=c.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!W)return;if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
+const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';
+const w=where(V.u),th=V.tiltNow*.82,cs=Math.cos(th),sn=Math.sin(th),YM=2.75,D=13,k=Math.min(W/10.2,H/(6.6+V.tiltNow*.2)),dir=P.lefty?-1:1,cx=W/2-dir*k*1.05,cy=H*(.5+V.tiltNow*.07);
+const pr=(x,y,z=0)=>{const d=(YM-y)*sn-z*cs,q=D/(D+d);return [cx+dir*x*k*q,cy+((y-YM)*cs-z*sn)*k*q,q]};
+const poly=(pts,fill)=>{g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill()};
+const line=(a,b,col,wd)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=col;g.lineWidth=wd;g.stroke()};
+const Y1=6.35,E=3.05;
+poly([pr(-E,Y1),pr(E,Y1),pr(E,Y1,-.7),pr(-E,Y1,-.7)],'#0d1416');poly([pr(E,0),pr(E,Y1),pr(E,Y1,-.7),pr(E,0,-.7)],'#141c1f');poly([pr(-E,0),pr(-E,Y1),pr(-E,Y1,-.7),pr(-E,0,-.7)],'#141c1f');
+poly([pr(-E,0),pr(E,0),pr(E,Y1),pr(-E,Y1)],'#20292c');
+const inl=(3-.5)*1.55;poly([pr(0,inl-.36),pr(.26,inl),pr(0,inl+.36),pr(-.26,inl)],'#5f8f8d');
+for(let f=1;f<=4;f++){line(pr(-E,f*1.55+.05,.02),pr(E,f*1.55+.05,.02),'#0c1214',4);line(pr(-E,f*1.55,.06),pr(E,f*1.55,.06),'#b9c4c4',3)}
+poly([pr(-E-.05,-.16),pr(E+.05,-.16),pr(E+.05,.02),pr(-E-.05,.02)],'#f4efe2');
+// strings, ringing after each strum
+const cur=w.hold||w.p<.45?(w.back?V.b:V.a):(w.back?V.a:V.b),code=CH[w.back?V.b:V.a][0],sec=w.since/2*SPEED[V.speed][1];
+for(let i=0;i<6;i++){const x=i-2.5,t=sec-i*.035,on=code[i]!=='x'&&w.hold&&t>0,amp=on?.085*Math.exp(-t*2.2):0,y0=Math.max(0,(+code[i]||0)*1.55);
+g.beginPath();for(let j=0;j<=24;j++){const y=j/24*Y1,v=y>y0?Math.sin((y-y0)/(Y1+3-y0)*Math.PI)*amp*Math.sin(t*46+i):0,q=pr(x+v,y,.12);g[j?'lineTo':'moveTo'](q[0],q[1])}
+g.strokeStyle=on&&amp>.012?'#ffd9b8':'#dfe6e2';g.lineWidth=3.4-i*.42;g.stroke();
+const m=pr(x,-.62),q=CH[cur][0][i];g.strokeStyle='#fff';g.lineWidth=2;if(q==='0'){g.beginPath();g.arc(m[0],m[1],k*.13,0,7);g.stroke()}else if(q==='x'){const z=k*.12;line([m[0]-z,m[1]-z],[m[0]+z,m[1]+z],'#fff',2);line([m[0]-z,m[1]+z],[m[0]+z,m[1]-z],'#fff',2)}}
+// where each finger is headed
+const pos=V.fs.map((f,i)=>({f,i,...finger(f,i,w)}));
+V.fs.forEach((f,i)=>{const to=w.back?f.a:f.b;if(!to.off){const q=pr(to.x,to.y,.12);g.beginPath();g.ellipse(q[0],q[1],k*.36*q[2],k*.36*q[2]*(.35+.65*cs),0,0,7);g.strokeStyle=HUE[f.kind];g.globalAlpha=.75;g.setLineDash([4,5]);g.lineWidth=2;g.stroke();g.setLineDash([])}
+if(f.kind!=='stay'&&f.kind!=='swap'||V.way==='miss'){g.beginPath();for(let j=0;j<=30;j++){const a=finger(f,i,{...w,p:j/30}),q=pr(a.x,a.y,a.z+.12);g[j?'lineTo':'moveTo'](q[0],q[1])}g.strokeStyle=HUE[f.kind];g.globalAlpha=.32;g.lineWidth=3;g.stroke();
+if(!w.hold){const n=14,p0=Math.max(0,w.p-.3);for(let j=0;j<n;j++){const a=finger(f,i,{...w,p:p0+(w.p-p0)*j/n}),b=finger(f,i,{...w,p:p0+(w.p-p0)*(j+1)/n});g.globalAlpha=j/n*.8;line(pr(a.x,a.y,a.z+.12),pr(b.x,b.y,b.z+.12),HUE[f.kind],2+j/n*7)}}}g.globalAlpha=1});
+// ghost hand, reaching over from the thin-string side
+const used=pos.filter(q=>q.off<.5),hy=(used.length?used:pos).reduce((a,q)=>a+q.y-(q.f.k-2.5)*.62,0)/(used.length||pos.length),kn=j=>[4.75-(j===2||j===3?.12:0),hy+(j-2.5)*.86,.75];
+const o=mvHand.getContext('2d');if(mvHand.width!==c.width||mvHand.height!==c.height){mvHand.width=c.width;mvHand.height=c.height}
+o.setTransform(r,0,0,r,0,0);o.globalCompositeOperation='source-over';o.clearRect(0,0,W,H);o.lineCap=o.lineJoin='round';
+const skin='#dfe9e6',edge='#7fa3a1',blob=(pts,col,wd)=>{o.beginPath();pts.forEach((p,i)=>o[i?'lineTo':'moveTo'](p[0],p[1]));o.closePath();o.fillStyle=o.strokeStyle=col;o.lineWidth=wd;o.fill();o.stroke()};
+const palm=[pr(...kn(1)),pr(...kn(2)),pr(...kn(3)),pr(...kn(4)),pr(7.6,hy+2.2,-.6),pr(7.6,hy-1.7,-.6)];blob(palm,edge,k*.62+4);blob(palm,skin,k*.62);
+[4,3,2,1].forEach(j=>{const q=pos.find(q=>q.f.k===j),t=q||{x:3.3,y:hy+(j-2.5)*.82,z:.9},K=kn(j),M=[K[0]+(t.x-K[0])*.42,K[1]+(t.y-K[1])*.35,2+t.z*.7],pts=[];
+for(let n=0;n<=22;n++){const a=n/22;pts.push(pr(...[0,1,2].map(d=>(1-a)**2*K[d]+2*a*(1-a)*M[d]+a*a*[t.x,t.y,t.z+.3][d])))}
+for(const [col,add] of [[edge,4],[skin,0]])for(let n=0;n<22;n++){o.beginPath();o.moveTo(pts[n][0],pts[n][1]);o.lineTo(pts[n+1][0],pts[n+1][1]);o.strokeStyle=col;o.lineWidth=k*(.72-.2*n/22)*pts[n][2]+add;o.stroke()}
+const kp=pts[11];o.beginPath();o.arc(kp[0],kp[1],k*.17,Math.PI*.6,Math.PI*1.4);o.strokeStyle=edge;o.lineWidth=1.5;o.stroke()});
+o.globalCompositeOperation='destination-out';const R1=dir>0?W:0,gr=o.createLinearGradient(R1-dir*k*1.9,0,R1,0);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000');o.fillStyle=gr;o.fillRect(0,0,W,H);
+g.globalAlpha=.34;g.drawImage(mvHand,0,0,W,H);g.globalAlpha=1;
+// shadows, stems, fingertips (farthest first)
+pos.sort((a,b)=>a.y-b.y).forEach(q=>{const s=pr(q.x,q.y,.1),t=pr(q.x,q.y,q.z+.2),R=k*.36*t[2]*(1+q.z*.05),fade=1-q.off*.6;
+g.globalAlpha=.45*fade;g.beginPath();g.ellipse(s[0]+3,s[1]+3,R*(1-q.z*.12),R*(1-q.z*.12)*(.35+.65*cs),0,0,7);g.fillStyle='#000';g.fill();
+if(q.z>.25){g.globalAlpha=.5*fade;line(s,t,HUE[q.f.kind],1.5)}
+const to=w.back?q.f.a:q.f.b;if(w.hold&&sec<.55&&!q.off){const e=sec/.55;g.globalAlpha=(1-e)*.7;g.beginPath();g.ellipse(s[0],s[1],R*(1+e*1.1),R*(1+e*1.1)*(.35+.65*cs),0,0,7);g.strokeStyle=HUE[q.f.kind];g.lineWidth=3;g.stroke()}
+g.globalAlpha=fade;g.beginPath();g.arc(t[0],t[1],R,0,7);g.fillStyle=HUE[q.f.kind];g.fill();g.beginPath();g.arc(t[0],t[1],R*.8,Math.PI*1.08,Math.PI*1.55);g.strokeStyle='#fff';g.globalAlpha=.65*fade;g.lineWidth=2;g.stroke();
+g.globalAlpha=fade;g.fillStyle='#14272a';g.font=`700 ${R*1.15}px Figtree,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(q.f.k,t[0],t[1]+R*.06);g.globalAlpha=1});
+const cap=mvCap(w);if($('cap').textContent!==cap)$('cap').textContent=cap}
+$('scrub').oninput=e=>{V.play=false;V.u=Math.min(.9999,e.target.value/1000);mvUI()};
+
 function boot(d){home();if(!d||d.i==null)try{const b=JSON.parse(sessionStorage.getItem('chord-back'));if(b&&Date.now()-b.at<60000)d={i:b.i,left:b.left};sessionStorage.removeItem('chord-back')}catch{}
 if(d&&Number.isInteger(d.i)&&d.i<steps().length)begin({...d,on:false})}
 boot();navigator.storage?.persist?.().catch(()=>{});

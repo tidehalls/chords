@@ -127,7 +127,7 @@ svg{display:block;width:100%;height:auto}
 #cap{text-align:center;font-weight:700;font-size:20px;min-height:1.5em}
 #scrub{width:100%;height:44px;accent-color:var(--sun);margin:0}
 .keys{list-style:none;margin:0 0 18px;padding:0}.keys li{display:flex;gap:10px;align-items:center;padding:5px 0;font-size:17px}.keys b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#14272a;flex:none}
-#tips{margin:0;padding-left:1.2em}#tips li{margin-bottom:12px;font-size:17px}#tips li::marker{color:var(--sun);font-weight:700}
+#tips{margin:0;padding-left:1.2em}#tips li{margin-bottom:12px;font-size:17px}#src{font-size:14px}#src a{color:inherit}#tips li::marker{color:var(--sun);font-weight:700}
 .mv h3{margin:0 0 6px;font-size:18px}.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.opts .seg{margin:0}
 @media(max-width:760px){.mv{grid-template-columns:minmax(0,1fr)}#cv{height:min(40dvh,380px)}}
 </style>
@@ -139,8 +139,8 @@ svg{display:block;width:100%;height:auto}
 <input type="range" id="scrub" min="0" max="1000" step="1" value="0" aria-label="Move through the animation">
 <div class="opts"><button class="go" id="mvPlay" style="min-width:110px"></button>
 <div class="seg" role="group" aria-label="Technique"><button data-way="clean">Clean move</button><button data-way="miss">Common mistake</button></div>
-<button class="line" id="mvSpeed"></button><button class="line" id="mvTilt"></button><button class="line" id="mvSound"></button></div>
-</div><div><h3>What each finger does</h3><ul class="keys" id="keys"></ul><h3>Tips</h3><ol id="tips"></ol></div></div>
+<button class="line" id="mvSpeed"></button><button class="line" id="mvTilt"></button><button class="line" id="mvHandB"></button><button class="line" id="mvSound"></button></div>
+</div><div><h3>What each finger does</h3><ul class="keys" id="keys"></ul><h3>Tips</h3><ol id="tips"></ol><p id="src"></p></div></div>
 </main>
 
 <script>{
@@ -293,7 +293,7 @@ if(b.dataset.ch)strum(b.dataset.ch);else if(b.dataset.m)pluck(+b.dataset.m,0,.5)
 else if(b.dataset.set){P.set=b.dataset.set;ls.set('chord-prefs',P);home()}
 else if(b.dataset.meter){P.meter=+b.dataset.meter;ls.set('chord-prefs',P);home()}
 else if(b.dataset.move)openMove(b.dataset.move);else if(b.dataset.way){V.way=b.dataset.way;mvUI()}
-else if(id==='mvClose')closeMove();else if(id==='mvPlay'){V.play=!V.play;mvUI()}else if(id==='mvSpeed'){V.speed=(V.speed+1)%3;mvUI()}else if(id==='mvTilt'){V.tilt=1-V.tilt;mvUI()}else if(id==='mvSound'){V.sound=!V.sound;mvUI()}
+else if(id==='mvClose')closeMove();else if(id==='mvPlay'){V.play=!V.play;mvUI()}else if(id==='mvSpeed'){V.speed=(V.speed+1)%3;mvUI()}else if(id==='mvTilt'){V.tilt=1-V.tilt;mvUI()}else if(id==='mvHandB'){P.noHand=!P.noHand;ls.set('chord-prefs',P);mvUI()}else if(id==='mvSound'){V.sound=!V.sound;mvUI()}
 else if(id==='showMove'&&S)openMove(S.st[S.i].c);
 else if(id==='start')begin();else if(id==='end')quit();else if(!S){}
 else if(id==='slow')setBpm(P.bpm-5);else if(id==='fast')setBpm(P.bpm+5);
@@ -308,20 +308,24 @@ $('click').onchange=e=>{P.click=e.target.checked;ls.set('chord-prefs',P)};
 $('lefty').onchange=e=>{P.lefty=e.target.checked;ls.set('chord-prefs',P);home()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseNow();lock=null}else if(S)wake(true)});
 // ---- Learn the move: a small 3D fretboard drawn on canvas. X runs across the strings, Y along the neck, Z is height above it.
-const TIPS={'Em-Am':['Fingers 2 and 3 keep their shape and shift one string over. Treat them as one unit.','Land 2 and 3 first, then drop your index just behind the 1st fret.','Going back to Em, only the pair matters. Let your index float.'],
-'E-Am':["It's the same shape, one string over. Your fingers never change position relative to each other.",'Lift all three together, barely off the strings.',"Don't place fingers one by one. Move your whole hand by one string and land as one."],
-'A-D':['Keep your ring finger on the B string and slide it between the 2nd and 3rd frets. It guides the others.','Ease off the pressure to slide, then press again when you arrive.','Your index and middle land on the 2nd fret on either side of it.'],
-'Am-C':['Your index and middle stay down the whole time. Only your ring finger moves.','Reach across to the 3rd fret of the A string without letting the other two drift.','If the D string sounds dull on C, stand your ring finger up on its tip.'],
-'G-C':['Every finger moves here, so go slowly.','Your ring finger travels farthest, from the thinnest string to the A string. Let it lead.','Easier option: play G with your middle on the A string, ring on low E and pinky on high E. Then your middle and ring just shift one string over for C.'],
-'Am-D':['No finger stays put, so lift all three at the same time.','Aim your ring finger at the 3rd fret of the B string. The other two fall in around it.','Strum D from the 4th string, so the two thickest stay quiet.'],
-'D-Em':["Em doesn't need your index. Let it hover close to the strings.",'Your middle and ring end up side by side on the 2nd fret. Land them as a pair.','Em has four open strings, so it can start ringing while your fingers settle.'],
-'E5-A5':['Same two-finger shape, one string over.','On A5, touch the low E string with the tip of your index to keep it quiet.','Lay your index lightly across the thinner strings to mute them.'],
-'A5-D5':['Your index moves one string over and stays on the 2nd fret.','Swap your middle for your ring finger, which takes the 3rd fret of the B string.','Pick from the 4th string so the low strings stay quiet.'],
-'D5-E5':['Your index stays on the 2nd fret and crosses from the G string to the A string.','Swap your ring for your middle, which lands beside your index.','Hit only the three thickest strings.']};
+const GW='https://www.guitarworld.com/lessons/',GT='https://www.guitartricks.com/',JG='https://justinguitar.com/guitar-lessons/',JC='https://community.justinguitar.com/t/';
+const TIPS={'Em-Am':{t:['Keep fingers 2 and 3 locked together and shift the pair one string over as a block.','Your index is the only finger that comes and goes. Add it last, lift it first.','Seen Em played with fingers 1 and 2? Both are fine, but many players find 2 and 3 easier for this change.'],s:[['Guitar World',GW+'how-to-change-between-guitar-chords'],['Guitar Tricks forum',GT+'forum/t/53415']]},
+'E-Am':{t:["It's one hand shape on two sets of strings. Move the whole block instead of placing one finger at a time.","On Am, pick the thinnest string by itself to check your index isn't muting it.",'Start with a single slow strum per chord. Speed can wait.'],s:[['JustinGuitar',JG+'stage-2-one-minute-changes-bc-124'],['JustinGuitar: Am',JG+'the-amin-chord-bc-121'],['Guitar Tricks forum',GT+'forum/t/52770']]},
+'A-D':{t:['Let your ring finger ride the B string between the 2nd and 3rd frets, then add the other two.','Lighten your grip while you slide, then press again on arrival.','Still stuck? Try A with your index on the G string. That finger then never changes string.'],s:[['Guitar Tricks forum',GT+'forum/t/55071'],['JustinGuitar forum',JC+'how-to-use-anchor-fingers/1779'],['Guitar Noise','https://guitarnoise.com/lessons/changing-quickly-from-a-to-d/']]},
+'Am-C':{t:['Index and middle are anchors. They may shift a hair, but they never leave the strings.','Drill the ring finger alone: hold C, lift only that finger, then drop it back in the same spot.','Come at C from a slight angle. Fingers set square to the strings tend to mute their neighbors.'],s:[['Guitar World',GW+'how-to-change-between-guitar-chords'],['Guitar Tricks forum',GT+'forum/t/60552'],['JustinGuitar',JG+'the-8-essential-beginner-chord-grips-b1-701']]},
+'G-C':{t:['Think only about your ring finger. Several players say the others follow once it knows the way.','Try G with ring on low E, middle on A and pinky on high E. Ring and middle then move just one string to reach C.','The pinky version feels weak at first. Keep whichever G rings cleanly and revisit the other later.'],s:[['Guitar Tricks forum',GT+'forum/t/32540'],['Guitar World',GW+'chords/two-essential-g-chord-shapes'],['Guitar Noise forum','https://www.guitarnoise.com/community/beginners-qa-forum/g-chord-position/']]},
+'Am-D':{t:["Nothing stays put, and players disagree on which finger leads. One lesson starts with the middle, to clear space for the index.","D's lowest note is an open string, so there's no rush to land your index first.",'Hover over the shape, touch the strings without pressing, then press all three at once.'],s:[['Guitar Tricks forum',GT+'forum/t/54623'],['JustinGuitar forum',JC+'the-c-chord/301901?page=6']]},
+'D-Em':{t:['Fingers 2 and 3 land side by side on the 2nd fret. Drop them as a pair and let your index float.','D goes quiet as soon as you lift, since it has one open string. A light upstroke on the open strings can fill the gap.','Coming back to D, place your ring finger first for a few days, then work on landing all three.'],s:[['JustinGuitar forum: leaving D',JC+'changing-from-open-d-chord/148762'],['JustinGuitar forum: Em to D',JC+'em-to-d-advice-please/308944']]},
+'E5-A5':{t:['On A5, nudge the tip of your index into the low E string to silence it.','Let the rest of your index lie lightly over the thinner strings so they stay quiet.','Too busy? Play just two strings: the open one and your index on the 2nd fret.'],s:[['Guitar World',GW+'power-chords'],['Guitar Tricks',GT+'lesson/31327'],['MuseScore','https://musescore.com/articles/materials/guitar/power-chords']]},
+'A5-D5':{t:['On both chords, you can hook your thumb over the neck to quiet the low E string.','Muting is a touch, not a press. Rest on the string without pushing it to the fret.','The two-string D5 is the open D plus your index on the G string, so one finger makes the whole change.'],s:[['Guitar World',GW+'open-powerchords'],['MuseScore','https://musescore.com/articles/materials/guitar/power-chords']]},
+'D5-E5':{t:['Your index stays on the 2nd fret the whole time and just crosses to the A string.','Use a small pick stroke that hits only the strings you want.','For the chug, rest the side of your picking hand right where the strings meet the bridge.'],s:[['Guitar Tricks','https://guitartricks.com/lesson/34167'],['Guitar World',GW+'power-chords']]}};
 const NAMES=['','Index','Middle','Ring','Pinky'],HUE={stay:'#a8ecd0',slide:'#ffe38f',lift:'#ff9c63',swap:'#d5dedd'},SPEED=[['Slow',6.5],['Medium',4],['Fast',2.2]];
 let V=null,mvRaf=0;const mvHand=document.createElement('canvas');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),ease=t=>t*t*(3-2*t);
-function shape(c){const [f,g]=CH[c],o={};for(let i=0;i<6;i++)if(+g[i])o[g[i]]={x:i-2.5,y:(+f[i]-.3)*1.55,s:i,f:+f[i]};return o}
+const FR=2.35;
+// Fingers sharing a fret can't sit in a straight row: each one tucks in slightly behind the next.
+function shape(c){const [f,g]=CH[c],o={};for(let i=0;i<6;i++)if(+g[i])o[g[i]]={x:i-2.5,y:(+f[i]-.36)*FR,s:i,f:+f[i]};
+for(const fr of[1,2,3]){const row=Object.keys(o).filter(k=>o[k].f===fr).sort();row.forEach((k,i)=>o[k].y+=(i-(row.length-1)/2)*(row.length>2?.52:.62))}return o}
 function plan(p){const [a,b]=p.split('-'),A=shape(a),B=shape(b),out=[];for(const k of[1,2,3,4]){const m=A[k],n=B[k];if(!m&&!n)continue;
 const kind=!m||!n?'swap':m.s===n.s&&m.f===n.f?'stay':m.s===n.s?'slide':'lift';out.push({k,kind,a:m||{...n,off:1},b:n||{...m,off:1}})}return {a,b,fs:out}}
 const ORD=['low E','A','D','G','B','high E'],NTH=n=>['','1st','2nd','3rd','4th'][n],at=q=>`${ORD[q.s]} string, ${NTH(q.f)} fret`;
@@ -329,10 +333,10 @@ function openMove(p){if(S)pauseNow();V={p,...plan(p),u:0,play:!calm,way:'clean',
 $('home').hidden=$('run').hidden=true;$('move').hidden=false;scrollTo(0,0);$('mvT').textContent=pretty(p);$('mvClose').textContent=S?'Back to practice':'Done';
 $('cv').setAttribute('aria-label',`Animated fretboard showing how your fingers move from ${FULL[V.a]} to ${FULL[V.b]} and back`);
 $('keys').innerHTML=V.fs.map(f=>`<li><b style="background:${HUE[f.kind]}">${f.k}</b><span>${{stay:`${NAMES[f.k]} stays down: ${at(f.a)}`,slide:`${NAMES[f.k]} slides along the ${ORD[f.a.s]} string, ${NTH(f.a.f)} to ${NTH(f.b.f)} fret`,lift:`${NAMES[f.k]} moves from ${at(f.a)} to ${at(f.b)}`,swap:`${NAMES[f.k]} is only used for ${f.a.off?V.b:V.a}: ${at(f.a.off?f.b:f.a)}`}[f.kind]}</span></li>`).join('');
-$('tips').innerHTML=(TIPS[p]||[]).map(t=>`<li>${t}</li>`).join('');mvUI();$('mvT').focus({preventScroll:true});cancelAnimationFrame(mvRaf);mvTick()}
+$('tips').innerHTML=TIPS[p].t.map(t=>`<li>${t}</li>`).join('');$('src').innerHTML='Based on '+TIPS[p].s.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ');mvUI();$('mvT').focus({preventScroll:true});cancelAnimationFrame(mvRaf);mvTick()}
 function closeMove(){cancelAnimationFrame(mvRaf);const to=V.back;V=null;$('move').hidden=true;$(to).hidden=false;
 if(to==='run'&&S){S.on=true;if(S.st[S.i].k==='switch')S.lead=4;beatReset();last=performance.now();draw();if(wants())openMic()}scrollTo(0,to==='home'?$('moves').offsetTop-160:0)}
-function mvUI(){$('mvPlay').textContent=V.play?'Pause':'Play';$('mvSpeed').textContent='Speed: '+SPEED[V.speed][0];$('mvTilt').textContent=V.tilt?'Flat view':'3D view';$('mvSound').textContent=V.sound?'Sound on':'Sound off';
+function mvUI(){$('mvPlay').textContent=V.play?'Pause':'Play';$('mvSpeed').textContent='Speed: '+SPEED[V.speed][0];$('mvTilt').textContent=V.tilt?'Flat view':'3D view';$('mvHandB').textContent=P.noHand?'Show hand':'Hide hand';$('mvSound').textContent=V.sound?'Sound on':'Sound off';
 document.querySelectorAll('[data-way]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.way===V.way))}
 // The loop: hold A, move, hold B, move back.
 const HOLD=.23;
@@ -346,22 +350,23 @@ if(w.p<.3)return st.length?`Keep ${st.join(' and ')} down`:sl?`Ease off, keep ${
 return w.p<.8?(sl?`Slide ${sl.k}, the rest follow`:st.length?'Move only what has to':'Shift as one'):`Land ${b} together`}
 function mvTick(){if(!V)return;const n=performance.now(),dt=Math.min(.1,(n-V.last)/1000);V.last=n;const was=where(V.u);
 if(V.play){V.u=(V.u+dt/SPEED[V.speed][1])%1;$('scrub').value=V.u*1000;const w=where(V.u);if(V.sound&&w.hold&&!was.hold)strum(w.back?V.b:V.a)}
-V.tiltNow+=(V.tilt-V.tiltNow)*(calm?1:Math.min(1,dt*7));mvDraw();mvRaf=requestAnimationFrame(mvTick)}
+V.tiltNow+=(V.tilt-V.tiltNow)*(calm?1:Math.min(1,dt*7));if(Math.abs(V.tilt-V.tiltNow)<.003)V.tiltNow=V.tilt;
+const now=[V.u,V.tiltNow,V.way,P.noHand,innerWidth,innerHeight].join();if(now!==V.shown){V.shown=now;mvDraw()}mvRaf=requestAnimationFrame(mvTick)}
 function mvDraw(){const c=$('cv'),W=c.clientWidth,H=c.clientHeight,r=Math.min(2,devicePixelRatio||1);if(!W)return;if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
 const g=c.getContext('2d');g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,W,H);g.lineCap=g.lineJoin='round';
-const w=where(V.u),th=V.tiltNow*.82,cs=Math.cos(th),sn=Math.sin(th),YM=2.75,D=13,k=Math.min(W/10.2,H/(6.6+V.tiltNow*.2)),dir=P.lefty?-1:1,cx=W/2-dir*k*1.05,cy=H*(.5+V.tiltNow*.07);
+const w=where(V.u),th=V.tiltNow*.78,cs=Math.cos(th),sn=Math.sin(th),YM=3.7,D=19,k=Math.min(W/10.6,H/(9.6-V.tiltNow*1.05)),dir=P.lefty?-1:1,cx=W/2-dir*k*.75,cy=H*(.53-V.tiltNow*.01);
 const pr=(x,y,z=0)=>{const d=(YM-y)*sn-z*cs,q=D/(D+d);return [cx+dir*x*k*q,cy+((y-YM)*cs-z*sn)*k*q,q]};
 const poly=(pts,fill)=>{g.beginPath();pts.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0],p[1]));g.closePath();g.fillStyle=fill;g.fill()};
 const line=(a,b,col,wd)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.strokeStyle=col;g.lineWidth=wd;g.stroke()};
-const Y1=6.35,E=3.05;
+const Y1=FR*3+.85,E=3.05;
 poly([pr(-E,Y1),pr(E,Y1),pr(E,Y1,-.7),pr(-E,Y1,-.7)],'#0d1416');poly([pr(E,0),pr(E,Y1),pr(E,Y1,-.7),pr(E,0,-.7)],'#141c1f');poly([pr(-E,0),pr(-E,Y1),pr(-E,Y1,-.7),pr(-E,0,-.7)],'#141c1f');
 poly([pr(-E,0),pr(E,0),pr(E,Y1),pr(-E,Y1)],'#20292c');
-const inl=(3-.5)*1.55;poly([pr(0,inl-.36),pr(.26,inl),pr(0,inl+.36),pr(-.26,inl)],'#5f8f8d');
-for(let f=1;f<=4;f++){line(pr(-E,f*1.55+.05,.02),pr(E,f*1.55+.05,.02),'#0c1214',4);line(pr(-E,f*1.55,.06),pr(E,f*1.55,.06),'#b9c4c4',3)}
+const inl=(3-.5)*FR;poly([pr(0,inl-.36),pr(.26,inl),pr(0,inl+.36),pr(-.26,inl)],'#5f8f8d');
+for(let f=1;f<=3;f++){line(pr(-E,f*FR+.05,.02),pr(E,f*FR+.05,.02),'#0c1214',4);line(pr(-E,f*FR,.06),pr(E,f*FR,.06),'#b9c4c4',3)}
 poly([pr(-E-.05,-.16),pr(E+.05,-.16),pr(E+.05,.02),pr(-E-.05,.02)],'#f4efe2');
 // strings, ringing after each strum
 const cur=w.hold||w.p<.45?(w.back?V.b:V.a):(w.back?V.a:V.b),code=CH[w.back?V.b:V.a][0],sec=w.since/2*SPEED[V.speed][1];
-for(let i=0;i<6;i++){const x=i-2.5,t=sec-i*.035,on=code[i]!=='x'&&w.hold&&t>0,amp=on?.085*Math.exp(-t*2.2):0,y0=Math.max(0,(+code[i]||0)*1.55);
+for(let i=0;i<6;i++){const x=i-2.5,t=sec-i*.035,on=code[i]!=='x'&&w.hold&&t>0,amp=on?.085*Math.exp(-t*2.2):0,y0=Math.max(0,(+code[i]||0)*FR);
 g.beginPath();for(let j=0;j<=24;j++){const y=j/24*Y1,v=y>y0?Math.sin((y-y0)/(Y1+3-y0)*Math.PI)*amp*Math.sin(t*46+i):0,q=pr(x+v,y,.12);g[j?'lineTo':'moveTo'](q[0],q[1])}
 g.strokeStyle=on&&amp>.012?'#ffd9b8':'#dfe6e2';g.lineWidth=3.4-i*.42;g.stroke();
 const m=pr(x,-.62),q=CH[cur][0][i];g.strokeStyle='#fff';g.lineWidth=2;if(q==='0'){g.beginPath();g.arc(m[0],m[1],k*.13,0,7);g.stroke()}else if(q==='x'){const z=k*.12;line([m[0]-z,m[1]-z],[m[0]+z,m[1]+z],'#fff',2);line([m[0]-z,m[1]+z],[m[0]+z,m[1]-z],'#fff',2)}}
@@ -370,24 +375,37 @@ const pos=V.fs.map((f,i)=>({f,i,...finger(f,i,w)}));
 V.fs.forEach((f,i)=>{const to=w.back?f.a:f.b;if(!to.off){const q=pr(to.x,to.y,.12);g.beginPath();g.ellipse(q[0],q[1],k*.36*q[2],k*.36*q[2]*(.35+.65*cs),0,0,7);g.strokeStyle=HUE[f.kind];g.globalAlpha=.75;g.setLineDash([4,5]);g.lineWidth=2;g.stroke();g.setLineDash([])}
 if(f.kind!=='stay'&&f.kind!=='swap'||V.way==='miss'){g.beginPath();for(let j=0;j<=30;j++){const a=finger(f,i,{...w,p:j/30}),q=pr(a.x,a.y,a.z+.12);g[j?'lineTo':'moveTo'](q[0],q[1])}g.strokeStyle=HUE[f.kind];g.globalAlpha=.32;g.lineWidth=3;g.stroke();
 if(!w.hold){const n=14,p0=Math.max(0,w.p-.3);for(let j=0;j<n;j++){const a=finger(f,i,{...w,p:p0+(w.p-p0)*j/n}),b=finger(f,i,{...w,p:p0+(w.p-p0)*(j+1)/n});g.globalAlpha=j/n*.8;line(pr(a.x,a.y,a.z+.12),pr(b.x,b.y,b.z+.12),HUE[f.kind],2+j/n*7)}}}g.globalAlpha=1});
-// ghost hand, reaching over from the thin-string side
-const used=pos.filter(q=>q.off<.5),hy=(used.length?used:pos).reduce((a,q)=>a+q.y-(q.f.k-2.5)*.62,0)/(used.length||pos.length),kn=j=>[4.75-(j===2||j===3?.12:0),hy+(j-2.5)*.86,.75];
-const o=mvHand.getContext('2d');if(mvHand.width!==c.width||mvHand.height!==c.height){mvHand.width=c.width;mvHand.height=c.height}
-o.setTransform(r,0,0,r,0,0);o.globalCompositeOperation='source-over';o.clearRect(0,0,W,H);o.lineCap=o.lineJoin='round';
-const skin='#dfe9e6',edge='#7fa3a1',blob=(pts,col,wd)=>{o.beginPath();pts.forEach((p,i)=>o[i?'lineTo':'moveTo'](p[0],p[1]));o.closePath();o.fillStyle=o.strokeStyle=col;o.lineWidth=wd;o.fill();o.stroke()};
-const palm=[pr(...kn(1)),pr(...kn(2)),pr(...kn(3)),pr(...kn(4)),pr(7.6,hy+2.2,-.6),pr(7.6,hy-1.7,-.6)];blob(palm,edge,k*.62+4);blob(palm,skin,k*.62);
-[4,3,2,1].forEach(j=>{const q=pos.find(q=>q.f.k===j),t=q||{x:3.3,y:hy+(j-2.5)*.82,z:.9},K=kn(j),M=[K[0]+(t.x-K[0])*.42,K[1]+(t.y-K[1])*.35,2+t.z*.7],pts=[];
-for(let n=0;n<=22;n++){const a=n/22;pts.push(pr(...[0,1,2].map(d=>(1-a)**2*K[d]+2*a*(1-a)*M[d]+a*a*[t.x,t.y,t.z+.3][d])))}
-for(const [col,add] of [[edge,4],[skin,0]])for(let n=0;n<22;n++){o.beginPath();o.moveTo(pts[n][0],pts[n][1]);o.lineTo(pts[n+1][0],pts[n+1][1]);o.strokeStyle=col;o.lineWidth=k*(.72-.2*n/22)*pts[n][2]+add;o.stroke()}
-const kp=pts[11];o.beginPath();o.arc(kp[0],kp[1],k*.17,Math.PI*.6,Math.PI*1.4);o.strokeStyle=edge;o.lineWidth=1.5;o.stroke()});
-o.globalCompositeOperation='destination-out';const R1=dir>0?W:0,gr=o.createLinearGradient(R1-dir*k*1.9,0,R1,0);gr.addColorStop(0,'#0000');gr.addColorStop(1,'#000');o.fillStyle=gr;o.fillRect(0,0,W,H);
-g.globalAlpha=.34;g.drawImage(mvHand,0,0,W,H);g.globalAlpha=1;
+// The hand, built like a real one: three-jointed fingers about as wide as two strings, knuckles folding just past the edge
+// of the neck, the palm hidden behind it and the thumb showing over the far side.
+if(!P.noHand){const key=[V.p,V.way,w.back,w.hold||w.p.toFixed(3),V.tiltNow.toFixed(2),W,H,P.lefty].join();
+if(key!==mvHand.key){mvHand.key=key;const o=mvHand.getContext('2d'),hr=Math.min(r,1.5),hw=Math.round(W*hr),hh=Math.round(H*hr);if(mvHand.width!==hw||mvHand.height!==hh){mvHand.width=hw;mvHand.height=hh}
+o.setTransform(hr,0,0,hr,0,0);o.globalCompositeOperation='source-over';o.clearRect(0,0,W,H);o.lineCap=o.lineJoin='round';
+const RAMP=[[74,46,38],[118,78,62],[158,109,87],[190,140,114],[212,167,140],[229,192,167]],mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+// a rounded limb through joints [x,y,z,radius], shaded with stacked strokes that drift toward the light
+const tone=(v,dim)=>{const q=v*(RAMP.length-1),i=Math.min(RAMP.length-2,Math.floor(q)),m=dim?.62:1;return `rgb(${mix(RAMP[i],RAMP[i+1],q-i).map(c=>Math.round(c*m)).join()})`};
+const limb=(js,dim)=>{const pts=[];for(let i=0;i<js.length-1;i++){const p0=js[i-1]||js[i],p1=js[i],p2=js[i+1],p3=js[i+2]||p2;for(let n=0;n<6;n++){const t=n/6,q=[0,1,2,3].map(d=>.5*(2*p1[d]+(p2[d]-p0[d])*t+(2*p0[d]-5*p1[d]+4*p2[d]-p3[d])*t*t+(3*p1[d]-p0[d]-3*p2[d]+p3[d])*t**3));pts.push([...pr(q[0],q[1],q[2]),q[3]])}}
+const e=js[js.length-1];pts.push([...pr(e[0],e[1],e[2]),e[3]]);
+for(let l=-1;l<(dim?4:8);l++){const v=Math.max(0,l)/7,f=1-v*.9,sh=v*.34,col=l<0?'#2b1b17':tone(dim?v*.55:.12+v*.88,dim);o.strokeStyle=o.fillStyle=col;for(let i=0;i<pts.length-1;i++){const A=pts[i],B=pts[i+1],R=A[3]*k*A[2];o.lineWidth=R*2*f+(l<0?3:0);o.beginPath();o.moveTo(A[0]-R*sh*.7,A[1]-R*sh);const R2=B[3]*k*B[2];o.lineTo(B[0]-R2*sh*.7,B[1]-R2*sh);o.stroke()}}return pts};
+const crease=(pts,i,w)=>{const A=pts[Math.max(0,i-1)],B=pts[Math.min(pts.length-1,i+1)],m=pts[i],a=Math.atan2(B[1]-A[1],B[0]-A[0]),R=m[3]*k*m[2]*w;for(const g0 of[-.16,.16]){const x=m[0]+Math.cos(a)*R*g0*1.6,y=m[1]+Math.sin(a)*R*g0*1.6;o.beginPath();o.moveTo(x-Math.sin(a)*R*.55,y+Math.cos(a)*R*.55);o.quadraticCurveTo(x+Math.cos(a)*R*.16,y+Math.sin(a)*R*.16,x+Math.sin(a)*R*.55,y-Math.cos(a)*R*.55);o.strokeStyle='#8a5b47';o.lineWidth=1.3;o.stroke()}};
+const used=pos.filter(q=>q.off<.5),src=used.length?used:pos,hy=src.reduce((a,q)=>a+q.y-(q.f.k-2.3)*1.02,0)/src.length,WID=[0,.56,.6,.57,.49];
+const F=[1,2,3,4].map(j=>{const q=pos.find(q=>q.f.k===j),nat=hy+(j-2.3)*1.06,T=q?[q.x,q.y,q.z+.42]:[2.75,nat+.12,1.35],K=[4.15+T[0]*.13-(j===4?.35:0),nat*.62+T[1]*.38,1.25+T[2]*.35],dx=K[0]-T[0],dz=K[2]-T[2],d=Math.hypot(dx,dz)||1,L=Math.max(d*.56,1.45),h=Math.sqrt(Math.max(0,L*L-d*d/4));
+const J=[T[0]+dx*.42-dz/d*h*.75,T[1]+(K[1]-T[1])*.42,T[2]+dz*.42+dx/d*h*.75],w=WID[j];return {j,w,T,J,K,M:[2.7,nat*.9+hy*.1,-2.5]}});
+// behind the neck: palm, lower finger bones, thumb
+limb([[2.5,hy-1.2,-2.3,1.2],[3,hy+.2,-2.2,1.35],[2.5,hy+1.6,-2.3,1.2]],1);
+F.forEach(f=>limb([[...f.M,f.w*1.12],[f.K[0]-.15,(f.K[1]+f.M[1])/2,-.7,f.w*1.2],[...f.K,f.w*1.06]],1));
+const ty=(F[0].K[1]+F[1].K[1])/2-.1,th0=limb([[0,ty+.5,-2.6,.8],[-2.5,ty+.15,-2.1,.72],[-3.45,ty,-.75,.66],[-3.5,ty-.08,.18,.56]]);
+o.globalCompositeOperation='destination-out';o.fillStyle='#000';for(const f of[[[-E,-.16,0],[E,-.16,0],[E,Y1,0],[-E,Y1,0]],[[-E,Y1,0],[E,Y1,0],[E,Y1,-.7],[-E,Y1,-.7]]]){o.beginPath();f.forEach((v,i)=>{const q=pr(...v);o[i?'lineTo':'moveTo'](q[0],q[1])});o.fill()}
+o.globalCompositeOperation='source-over';
+// over the strings: from the big knuckle to the fingertip
+F.forEach(f=>{const p=limb([[...f.K,f.w*1.08],[...mix(f.K,f.J,.5),f.w*.92],[...f.J,f.w*.97],[...mix(f.J,f.T,.5),f.w*.85],[...f.T,f.w*.76]]);crease(p,3,1);crease(p,12,.95);
+const n=p[20],m=p[23],a=Math.atan2(m[1]-n[1],m[0]-n[0]),R=f.w*k*n[2]*.5;o.save();o.translate(n[0],n[1]);o.rotate(a);o.beginPath();o.ellipse(-R*.1,-R*.12,R*.95,R*.66,0,0,7);o.fillStyle='#f4dccd';o.globalAlpha=.85;o.fill();o.strokeStyle='#a87862';o.lineWidth=1;o.stroke();o.restore()});
+}g.globalAlpha=.86;g.drawImage(mvHand,0,0,W,H);g.globalAlpha=1}
 // shadows, stems, fingertips (farthest first)
-pos.sort((a,b)=>a.y-b.y).forEach(q=>{const s=pr(q.x,q.y,.1),t=pr(q.x,q.y,q.z+.2),R=k*.36*t[2]*(1+q.z*.05),fade=1-q.off*.6;
-g.globalAlpha=.45*fade;g.beginPath();g.ellipse(s[0]+3,s[1]+3,R*(1-q.z*.12),R*(1-q.z*.12)*(.35+.65*cs),0,0,7);g.fillStyle='#000';g.fill();
+pos.sort((a,b)=>a.y-b.y).forEach(q=>{const s=pr(q.x,q.y,.1),t=pr(q.x,q.y,q.z+.2),R=k*.4*t[2]*(1+q.z*.03),fade=1-q.off*.6;
+g.globalAlpha=.45*fade;if(P.noHand||q.z>.3)g.beginPath(),g.ellipse(s[0]+3,s[1]+3,R*(1-q.z*.12),R*(1-q.z*.12)*(.35+.65*cs),0,0,7),g.fillStyle='#000',g.fill();
 if(q.z>.25){g.globalAlpha=.5*fade;line(s,t,HUE[q.f.kind],1.5)}
 const to=w.back?q.f.a:q.f.b;if(w.hold&&sec<.55&&!q.off){const e=sec/.55;g.globalAlpha=(1-e)*.7;g.beginPath();g.ellipse(s[0],s[1],R*(1+e*1.1),R*(1+e*1.1)*(.35+.65*cs),0,0,7);g.strokeStyle=HUE[q.f.kind];g.lineWidth=3;g.stroke()}
-g.globalAlpha=fade;g.beginPath();g.arc(t[0],t[1],R,0,7);g.fillStyle=HUE[q.f.kind];g.fill();g.beginPath();g.arc(t[0],t[1],R*.8,Math.PI*1.08,Math.PI*1.55);g.strokeStyle='#fff';g.globalAlpha=.65*fade;g.lineWidth=2;g.stroke();
+g.globalAlpha=fade;g.beginPath();g.arc(t[0],t[1],R,0,7);g.fillStyle=HUE[q.f.kind];g.fill();g.strokeStyle='#14272a';g.lineWidth=2.5;g.stroke();g.beginPath();g.arc(t[0],t[1],R*.8,Math.PI*1.08,Math.PI*1.55);g.strokeStyle='#fff';g.globalAlpha=.65*fade;g.lineWidth=2;g.stroke();
 g.globalAlpha=fade;g.fillStyle='#14272a';g.font=`700 ${R*1.15}px Figtree,system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(q.f.k,t[0],t[1]+R*.06);g.globalAlpha=1});
 const cap=mvCap(w);if($('cap').textContent!==cap)$('cap').textContent=cap}
 $('scrub').oninput=e=>{V.play=false;V.u=Math.min(.9999,e.target.value/1000);mvUI()};

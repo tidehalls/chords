@@ -12,6 +12,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#f1f2ec,#0f2023);--ink:light-dark(#14272a,#e8eeea);--soft:light-dark(#4d6466,#a3b9b8);--line:light-dark(#cfd8d3,#2a4447);--main:light-dark(#1f6468,#1a5357);--deep:light-dark(#164a4f,#123c41);--sun:#ff9c63;--mark:light-dark(#1f6468,#ff9c63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+/* iPadOS fades about 30px past the safe area, so clear that too; stays 0 where there is no inset */
+:root{--inset:env(safe-area-inset-top,0px);--top:calc(var(--inset) + min(38px,var(--inset)*2))}
 [hidden]{display:none!important}
 html{background:var(--main);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button{touch-action:manipulation}button:active{opacity:.75}
@@ -32,7 +34,7 @@ svg{display:block;width:100%;height:auto}
 <main id="home">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px clamp(20px,6vw,80px);align-items:center}
-#home>.sea{padding-top:calc(clamp(24px,4vw,52px) + env(safe-area-inset-top,0px))}#home>:last-child{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+#home>.sea{padding-top:calc(clamp(24px,4vw,52px) + var(--top))}#home>:last-child{padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 .hero p{margin-top:12px;font-size:17px}
 .seg{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}.seg button{border:1.5px solid currentColor}.seg [aria-pressed=true]{background:#fff;color:#134247;font-weight:700}
 .hero .go{margin-top:18px}
@@ -78,7 +80,7 @@ svg{display:block;width:100%;height:auto}
 
 <main id="run" class="sea" hidden>
 <style>
-#run .art{opacity:.55}#run{min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) max(5vw,16px) calc(18px + env(safe-area-inset-bottom,0px))}
+#run .art{opacity:.55}#run{min-height:100dvh;display:flex;flex-direction:column;padding:var(--top) max(5vw,16px) calc(18px + env(safe-area-inset-bottom,0px))}
 .prog{display:flex;gap:4px;margin:0 calc(-1*max(5vw,16px));background:var(--deep)}.prog span{height:8px;flex:1;background:var(--deep)}.prog i{display:block;height:100%;background:var(--sun);width:0}
 .top{display:flex;justify-content:space-between;align-items:center;padding-top:8px;gap:10px}
 .say{text-align:center}.say p{margin:6px auto 0;max-width:46ch}

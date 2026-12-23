@@ -16,6 +16,7 @@
 html{background:var(--main);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button{touch-action:manipulation}button:active{opacity:.75}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{background:var(--main)}#home{background:var(--bg)}#cap{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--main);z-index:9;pointer-events:none}
 h1,h2{font-family:"Grenze Gotisch","Pirata One",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(44px,8.5vw,68px);line-height:.95}h2{font-size:38px}
 .art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}p{margin:0}
@@ -29,6 +30,7 @@ svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art" viewBox="0 0 1000 560" preserveAspectRatio="xMaxYMax slice"><circle cx="740" cy="235" r="188" fill="#2f7d80"/><path d="M740 47a188 188 0 0 1 0 376a230 230 0 0 0 0-376" fill="#3b8f90"/><g fill="none" stroke="#8fc4bf" stroke-opacity=".34" stroke-width="2"><circle cx="740" cy="235" r="225" stroke-dasharray="none"/><circle cx="740" cy="235" r="262" stroke-dasharray="4 14"/><circle cx="740" cy="235" r="300" stroke-dasharray="none"/><circle cx="740" cy="235" r="345" stroke-dasharray="90 26"/><circle cx="740" cy="235" r="395" stroke-dasharray="none"/><circle cx="740" cy="235" r="450" stroke-dasharray="3 20"/><circle cx="740" cy="235" r="510" stroke-dasharray="none"/><path d="M802 -58L811 526L549 3L1012 361L440 239L1008 101L556 472z"/></g><g fill="#ff9c63"><circle cx="802" cy="-58" r="7"/><circle cx="1008" cy="101" r="7"/><circle cx="1012" cy="361" r="7"/><circle cx="811" cy="526" r="7"/><circle cx="556" cy="472" r="7"/><circle cx="440" cy="239" r="7"/><circle cx="549" cy="3" r="7"/></g><path d="M0 470L120 400 210 452 330 356 430 440 560 372 660 448 800 362 900 430 1000 380V560H0z" fill="#1a575c"/><path d="M330 356L430 440 380 560H290z M800 362L900 430 860 560H760z M120 400L210 452 180 560H90z" fill="#236c70"/><path d="M0 520L90 476 230 530 390 468 520 526 700 470 850 528 1000 474V560H0z" fill="#134247"/></symbol></svg>
+<div id="cap" aria-hidden="true"></div>
 <main id="home">
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px clamp(20px,6vw,80px);align-items:center}
@@ -88,7 +90,10 @@ svg{display:block;width:100%;height:auto}
 #stage button.next{width:min(27vw,140px,19dvh);opacity:.8;font-size:20px}
 .str{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(100%,430px)}.str button{background:#fff;color:#134247;font-size:32px;font-weight:700;min-height:92px;line-height:1.1}.str small{display:block;font-size:14px;font-weight:500}
 .cnt{text-align:center}.cnt div{display:flex;align-items:center;justify-content:center;gap:18px;margin:14px 0}.cnt output{font-size:84px;font-weight:700;line-height:1;min-width:120px}.cnt div button{font-size:32px;width:64px;height:64px;background:#fff;color:#134247;font-weight:700}
-#mic{align-self:center;margin-bottom:12px}#mic[aria-pressed=true]{background:#fff;color:#134247;font-weight:700}
+.mics{display:flex;justify-content:center;gap:6px;margin-bottom:12px}#lvlBtn{font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.pair{display:flex;justify-content:center;gap:clamp(12px,5vw,56px)}.pair .n{border-radius:16px;padding:10px 8px 6px!important;border:3px solid transparent;opacity:.4;transition:opacity .12s,background .12s}.pair .now{opacity:1;border-color:var(--sun);background:var(--deep)}.pair .got{animation:got .45s}@keyframes got{0%{background:var(--sun);opacity:1}100%{background:transparent}}
+.tally{font-size:22px;font-weight:700;margin:12px 0 0!important}
+#mic[aria-pressed=true]{background:#fff;color:#134247;font-weight:700}
 .chk{text-align:center}.chk .n{margin:auto}.chips{display:flex;justify-content:center;gap:7px;margin-top:12px}.chips span{width:42px;height:44px;border:2px solid #fff;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:18px}.chips .no{opacity:.45;border-style:dashed}.chips .ok{background:var(--sun);border-color:var(--sun);color:#14272a}
 .chips .hit{animation:hit .5s}@keyframes hit{0%{transform:scale(1.35)}100%{transform:none}}
 .lvl{display:flex;align-items:center;gap:10px;width:min(100%,287px);margin:14px auto 0;font-size:14px}.lvl span{flex:1;height:14px;border-radius:7px;background:var(--deep);overflow:hidden;border:2px solid transparent}.lvl i{display:block;height:100%;width:0;background:#fff;border-radius:5px}.lvl.pick span{border-color:var(--sun)}.lvl.pick i{background:var(--sun)}
@@ -105,7 +110,7 @@ svg{display:block;width:100%;height:auto}
 <div id="stage"></div>
 <div class="beats" id="beats" aria-hidden="true"></div>
 <div class="tempo" id="tempo"><button class="line" id="slow" aria-label="Slower">−</button><b id="bpm2"></b><button class="line" id="fast" aria-label="Faster">+</button></div>
-<button class="line" id="mic" aria-pressed="false">Listen with microphone</button>
+<div class="mics" id="mics"><button class="line" id="mic" aria-pressed="false">Listen with microphone</button><button id="lvlBtn"></button></div>
 <div class="ctl"><button class="line" id="back">Back</button><button class="go" id="pause">Pause</button><button class="line" id="skip">Skip</button></div>
 </main>
 
@@ -118,7 +123,7 @@ all:{name:'All eight',chords:['Em','E','Am','A','D','Dm','C','G'],hold:15,pairs:
 power:{name:'Power chords',chords:['E5','A5','D5'],hold:30,pairs:['E5-A5','A5-D5','D5-E5'],prog:['E5','D5','A5','E5'],play:180}};
 const OPEN=[40,45,50,55,59,64],NM=['E','A','D','G','B','E'];
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-const P=Object.assign({set:'all',bpm:60,click:true,lefty:false,meter:4},ls.get('chord-prefs',{}));if(!SETS[P.set])P.set='all';if(![4,5,7].includes(P.meter))P.meter=4;
+const P=Object.assign({set:'all',bpm:60,click:true,lefty:false,meter:4,showMic:false},ls.get('chord-prefs',{}));if(!SETS[P.set])P.set='all';if(![4,5,7].includes(P.meter))P.meter=4;
 let days=clean(ls.get('chord-days',{})),S=null;
 const pretty=p=>p.replace('-',' to ');
 const key=(d=new Date)=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -140,7 +145,7 @@ let mute=0;function pluck(m,at=0,vol=.35){if(!ac)return;mute=performance.now()+a
 if(!bufs[m]){const b=ac.createBuffer(1,ac.sampleRate*2.5,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<N;i++)d[i]=Math.random()*2-1;for(let i=N;i<d.length;i++)d[i]=.4985*(d[i-N]+(i>N?d[i-N-1]:0));bufs[m]=b}
 const s=ac.createBufferSource(),g=ac.createGain();s.buffer=bufs[m];s.playbackRate.value=f*(N+.5)/ac.sampleRate;g.gain.value=vol;s.connect(g).connect(ac.destination);s.start(ac.currentTime+at)}
 function strum(n){audio();let k=0;[...CH[n][0]].forEach((c,i)=>{if(c!=='x')pluck(OPEN[i]+ +c,k++*.04,.22)})}
-function tick(at,hi){if(!ac||!P.click)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+Math.max(0,at);o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
+function tick(at,hi){if(mic)mute=Math.max(mute,performance.now()+at*1000+250);if(!ac||!P.click)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+Math.max(0,at);o.frequency.value=hi?1500:1000;g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
 const chime=()=>{pluck(76,0,.3);pluck(81,.15,.3)};
 
 // Listening: at each new pick, compare the spectrum just after it with the one just before, so strings still ringing are ignored.
@@ -148,10 +153,11 @@ let mic=null,opening=false;
 function openMic(){if(mic||opening)return;if(!navigator.mediaDevices?.getUserMedia||!ac)return micFail();opening=true;session('play-and-record');
 navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(st=>{opening=false;
 if(!wants()){st.getTracks().forEach(t=>t.stop());return}
-ac.resume().catch(()=>{});const src=ac.createMediaStreamSource(st),A=ac.createAnalyser(),B=ac.createAnalyser();A.fftSize=16384;A.smoothingTimeConstant=0;B.fftSize=2048;const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;lp.type='lowpass';lp.frequency.value=5000;src.connect(hp);hp.connect(lp);lp.connect(A);lp.connect(B);
-mic={st,src,A,B,wave:new Float32Array(2048),spec:[],lv:[],at:0,peak:0,pre:null,hit:-1e9,room:0,seen:[],live:performance.now(),loud:0,told:0,from:performance.now()+500};const x=S.st[S.i];x.t=Math.max(x.t,30);S.left=x.t;S.msg='Pick each string, one at a time.';draw()}).catch(e=>{opening=false;session('playback');micFail(e)})}
+ac.resume().catch(()=>{});const src=ac.createMediaStreamSource(st),A=ac.createAnalyser(),B=ac.createAnalyser(),C=ac.createAnalyser();C.fftSize=8192;C.smoothingTimeConstant=0;A.fftSize=16384;A.smoothingTimeConstant=0;B.fftSize=2048;const hp=ac.createBiquadFilter(),lp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=75;lp.type='lowpass';lp.frequency.value=5000;src.connect(hp);hp.connect(lp);lp.connect(A);lp.connect(B);lp.connect(C);
+mic={st,src,A,B,C,wave:new Float32Array(2048),spec:[],lv:[],at:0,peak:0,pre:null,hit:-1e9,room:0,seen:[],live:performance.now(),loud:0,told:0,from:performance.now()+500};const x=S.st[S.i];if(x.k==='check'){x.t=Math.max(x.t,30);S.left=x.t}S.msg=ask(x);draw()}).catch(e=>{opening=false;session('playback');micFail(e)})}
 function closeMic(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());mic.src.disconnect();mic=null;session('playback')}
-const wants=()=>S&&S.on&&P.listen&&S.count===null&&S.st[S.i].k==='check';
+const hears=x=>x.k==='check'||x.k==='switch',wants=()=>S&&S.on&&P.listen&&S.count===null&&hears(S.st[S.i]);
+const ask=x=>!mic?'':x.k==='switch'?'Strum the lit chord. It changes when I hear it.':'Pick each string, one at a time.';
 function micFail(e){if(S){S.msg=e?.name==='NotFoundError'?'No microphone was found.':'The microphone is blocked. Allow it for this site in your browser settings, then try again.';draw()}
 setTimeout(()=>{P.listen=false;ls.set('chord-prefs',P);if(S)draw()},2500)}
 function pitch(post,pre,hz,want=[]){const d=post.map((v,i)=>Math.max(0,v-pre[i])),mid=[...d.slice(25)].filter(v=>v>0).sort((a,b)=>a-b),floor=(mid[mid.length>>1]||0)*3;
@@ -161,24 +167,35 @@ let top=0,note=0;for(let m=39;m<=69;m++)for(let c=-.3;c<=.31;c+=.1){const f=440*
 const part=k=>{let own=0,all=0;const f0=440*2**((k-69)/12)/hz;for(let i=20;i<d.length;i++){const v=Math.max(0,d[i]-floor)**2,h=i/f0;all+=v;if(Math.abs(h-Math.round(h))*f0<Math.max(4,i*.02))own+=v}return all?own/all:0};
 let share=part(note);if(share<.7)for(const m of want)if(m>0){const v=part(m);if(v>.85&&v>share){share=v;note=m}}
 return {note,share}}
-function hear(n){const M=mic;M.B.getFloatTimeDomainData(M.wave);let e=0;for(const v of M.wave)e+=v*v;e=Math.sqrt(e/2048);
+// Which of two chords was strummed: compare the peaks of the new sound with the overtones each chord's notes should give.
+function like(post,pre,hz,names){const N=post.length,d=post.map((v,i)=>Math.max(0,v-pre[i])),s=[...d.slice(12)].filter(v=>v>0).sort((a,b)=>a-b),fl=(s[s.length>>1]||0)*3,e=d.map(v=>Math.sqrt(Math.max(0,v-fl)));
+const sum=[0];e.forEach((v,i)=>sum.push(sum[i]+v));const env=e.map((_,i)=>{const w=Math.max(8,Math.round(i*.35)),a=Math.max(0,i-w),b=Math.min(N,i+w+1);return (sum[b]-sum[a])/(b-a)}),top=Math.max(...env)*.3+1e-12,w=e.map((v,i)=>v/(env[i]+top));
+const lo=Math.ceil(78/hz),hi=Math.min(N,Math.floor(2000/hz)),mean=v=>{let t=0;for(let j=lo;j<hi;j++)t+=v[j];return t/(hi-lo)},a=mean(w);
+return names.map(c=>{const m=new Float32Array(N);[...CH[c][0]].forEach((v,i)=>{if(v==='x')return;const f=440*2**((OPEN[i]+ +v-69)/12)/hz;for(let h=1;h<=10;h++){const k=h*f,b=Math.max(1.2,k*.007);for(let j=Math.ceil(k-b);j<=k+b;j++)if(j<N)m[j]=Math.max(m[j],.95**(h-1))}});
+const q=mean(m);let x=0,y=0,z=0;for(let j=lo;j<hi;j++){x+=(w[j]-a)*(m[j]-q);y+=(w[j]-a)**2;z+=(m[j]-q)**2}return x/Math.sqrt(y*z+1e-20)})}
+function heardChord(n,sp){const p=S.st[S.i].c.split('-'),v=like(sp,mic.pre,ac.sampleRate/8192,p),c=S.cur;if(n<mute||Math.max(...v)<.15)return turn();
+if(v[c]>=v[1-c]-.01){S.hits++;S.cur=1-c;S.msg=`Heard ${p[c]}. Now ${p[1-c]}.`;turn(c)}else{S.msg=`Still hearing ${p[1-c]}. Switch to ${p[c]}.`;turn()}}
+function hear(n){const M=mic,sw=S.st[S.i].k==='switch';M.B.getFloatTimeDomainData(M.wave);let e=0;for(const v of M.wave)e+=v*v;e=Math.sqrt(e/2048);
 if(n<M.from){if(e>0)M.seen.push(e);M.room=Math.max(2e-5,Math.min(...M.seen,1))}else M.room=Math.max(2e-5,e<M.room?M.room*.7+e*.3:M.room*1.0005);
 const L=$('lvl'),dB=v=>Math.round(20*Math.log10(v+1e-7));if(L){L.querySelector('i').style.width=Math.min(100,Math.max(0,20*Math.log10(e/M.room+1e-6)*3.2))+'%';L.classList.toggle('pick',n-M.hit<350);
 if(e>M.loud||n-M.told>1500){M.loud=e;M.told=n;$('nums').textContent=`Loudest ${dB(e)} dB, room ${dB(M.room)} dB`}}
-if(e>1e-6)M.live=n;else if(n-M.live>2500&&!M.dead){M.dead=1;S.msg='No sound is reaching the app. Tap to stop listening, then start it again.';marks()}
-const d=new Float32Array(1500);M.A.getFloatFrequencyData(d);const sp=d.map(v=>v>-150?10**(v/20):0);
-if(!M.at){const low=Math.min(...M.lv);if(M.lv.length>3&&n>M.from&&n>mute&&e>M.room*2.2&&e>low*1.3+M.room*.9){M.at=M.hit=n;M.dead=0;$('heard').textContent='Heard a pick\u2026';M.low=low;M.peak=e;M.pre=M.spec[0]}}
-else{M.peak=Math.max(M.peak,e);if(n-M.at>470){const f=S.st[S.i].c,t=[...CH[f][0]].map((c,i)=>c==='x'?-1:OPEN[i]+ +c);
+if(e>1e-6)M.live=n;else if(n-M.live>2500&&!M.dead){M.dead=1;S.msg='No sound is reaching the app. Tap to stop listening, then start it again.';$('heard').textContent=S.msg}
+const d=new Float32Array(sw?750:1500);(sw?M.C:M.A).getFloatFrequencyData(d);const sp=d.map(v=>v>-150?10**(v/20):0);
+if(!M.at){const low=Math.min(...M.lv);if(M.lv.length>3&&n>M.from&&n>mute&&e>M.room*2.2&&e>low*1.3+M.room*.9){M.at=M.hit=n;M.dead=0;if(!sw)$('heard').textContent='Heard a pick\u2026';M.low=low;M.peak=e;M.pre=M.spec[0]}}
+else{M.peak=Math.max(M.peak,e);if(sw){if(n-M.at>240){heardChord(n,sp);M.at=0;M.lv=[];M.spec=[];return}}else if(n-M.at>470){const f=S.st[S.i].c,t=[...CH[f][0]].map((c,i)=>c==='x'?-1:OPEN[i]+ +c);
 let hit=-1;if(n>mute){let fresh=0,all=0;sp.forEach((v,i)=>{all+=v*v;fresh+=Math.max(0,v-M.pre[i])**2});if(e-M.room<M.peak*.08||fresh<all*.06){if(M.peak>M.low*1.8+M.room*2)S.msg='That one sounded muted. Press closer to the fret and try again.'}
 else{const {note:m,share}=pitch(sp,M.pre,ac.sampleRate/16384,t);const i=hit=t.indexOf(m),nm=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'][m%12];if(share<(i<0?.7:.5)){hit=-1;S.msg='That sounded like more than one string. Pick them one at a time.'}else if(i<0)S.msg=`Heard ${nm}, which doesn't fit here. Check your fingers and tuning.`;else{S.ok[i]=1;S.msg=t.every((m,j)=>m<0||S.ok[j])?'All clear!':`Heard ${nm}. Good, keep going.`;if(S.msg==='All clear!')S.clear=n}}
 marks(hit)}M.at=0;M.lv=[];M.spec=[];return}}
 M.lv.push(e);M.spec.push(sp);if(M.lv.length>7){M.lv.shift();M.spec.shift()}}
 function marks(hit){document.querySelectorAll('.chips [data-s]').forEach(e=>{const y=S.ok[e.dataset.s];e.classList.toggle('ok',!!y);if(+e.dataset.s===hit){e.classList.remove('hit');void e.offsetWidth;e.classList.add('hit')}});if($('heard'))$('heard').textContent=S.msg}
-function checkView(c){const o=[0,1,2,3,4,5];if(P.lefty)o.reverse();return `<div class="chk">${btn(c,'n')}${mic?'<div class="chips">'+o.map(i=>CH[c][0][i]==='x'?'<span class="no">×</span>':`<span data-s="${i}">${NM[i]}</span>`).join('')+'</div><div class="lvl" id="lvl" aria-hidden="true">Mic<span><i></i></span></div><p id="nums" style="font-size:13px;opacity:.8;margin:4px 0 0"></p>':''}<p id="heard" role="status"></p></div>`}
+const level=()=>mic&&P.showMic?'<div class="lvl" id="lvl" aria-hidden="true">Mic<span><i></i></span></div><p id="nums" style="font-size:13px;opacity:.8;margin:4px 0 0"></p>':'';
+function switchView(p){return `<div class="chk"><div class="pair">${p.map(c=>btn(c,'n')).join('')}</div><p class="tally" id="tally"></p>${level()}<p id="heard" role="status"></p></div>`}
+function turn(got=-1){document.querySelectorAll('.pair .n').forEach((e,i)=>{e.classList.toggle('now',i===S.cur);e.classList.remove('got');if(i===got){void e.offsetWidth;e.classList.add('got')}});const k=Math.max(0,S.hits-1);if($('tally'))$('tally').textContent=k+(k===1?' switch':' switches');if($('heard'))$('heard').textContent=S.msg}
+function checkView(c){const o=[0,1,2,3,4,5];if(P.lefty)o.reverse();return `<div class="chk">${btn(c,'n')}${mic?'<div class="chips">'+o.map(i=>CH[c][0][i]==='x'?'<span class="no">×</span>':`<span data-s="${i}">${NM[i]}</span>`).join('')+'</div>'+level()+'':''}<p id="heard" role="status"></p></div>`}
 
 function steps(){const s=SETS[P.set];return [{k:'tune',t:60,h:'Tune up',p:'Tap a string to hear its pitch, then match it.'},
 ...s.chords.map(c=>({k:'check',c,t:s.hold,h:'Check '+FULL[c],p:'Pick one string at a time. If one buzzes, press closer to the fret.'})),
-...s.pairs.map(c=>({k:'switch',c,t:60,h:pretty(c),p:'Switch back and forth, one strum each. Count your clean switches.'})),
+...s.pairs.map(c=>({k:'switch',c,t:60,h:pretty(c),p:'Switch back and forth, one strum each.'})),
 {k:'play',t:s.play,h:'Play it through',p:`${{4:'Four',5:'Five',7:'Seven'}[P.meter]} strums per chord. ${P.set==='power'?'Rest your palm by the bridge for a chug.':'Keep going even if you miss one.'}`}]}
 const mmss=t=>{t=Math.max(0,Math.ceil(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 
@@ -212,15 +229,15 @@ function setBpm(v){P.bpm=Math.min(120,Math.max(40,v));ls.set('chord-prefs',P);te
 
 let lock=null;async function wake(on){try{if(on)lock??=await navigator.wakeLock.request('screen');else{await lock?.release();lock=null}}catch{lock=null}}
 function show(r){$('home').hidden=r;$('run').hidden=!r;scrollTo(0,0)}
-function begin(r){const st=steps();S={st,i:0,left:st[0].t,lead:0,on:true,count:null,bar:0,base:0,ok:[],msg:'',clear:0,...r};show(true);$('prog').innerHTML=st.map(x=>`<span style="flex:${x.t+20}"><i></i></span>`).join('');
+function begin(r){const st=steps();S={st,i:0,left:st[0].t,lead:0,on:true,count:null,bar:0,base:0,ok:[],msg:'',clear:0,cur:0,hits:0,...r};show(true);$('prog').innerHTML=st.map(x=>`<span style="flex:${x.t+20}"><i></i></span>`).join('');
 if(r)draw();else enter(0);wake(true);last=performance.now()}
-function enter(i){if(i>=S.st.length)return finish();i=Math.max(0,i);const x=S.st[i];Object.assign(S,{i,left:x.t,lead:x.k==='switch'?4:0,count:null,bar:0,base:0,ok:[],msg:mic?'Pick each string, one at a time.':'',clear:0,on:true});if(x.k!=='check')closeMic();else if(mic)S.left=x.t=Math.max(x.t,30);beatReset();draw();if(!mic&&wants())setTimeout(()=>{if(wants())openMic()},80);$('ttl').focus({preventScroll:true})}
+function enter(i){if(i>=S.st.length)return finish();i=Math.max(0,i);const x=S.st[i];Object.assign(S,{i,left:x.t,lead:x.k==='switch'?4:0,count:null,bar:0,base:0,ok:[],msg:ask(x),clear:0,cur:0,hits:0,on:true});if(!hears(x))closeMic();else if(mic){mic.at=0;mic.lv=[];mic.spec=[]}if(mic&&x.k==='check')S.left=x.t=Math.max(x.t,30);beatReset();draw();if(!mic&&wants())setTimeout(()=>{if(wants())openMic()},80);$('ttl').focus({preventScroll:true})}
 function draw(){shown='';const x=S.st[S.i],g=$('stage');$('ttl').textContent=x.h;$('tip').textContent=x.p;$('where2').textContent=`Step ${S.i+1} of ${S.st.length}`;
-$('beats').innerHTML='<i></i>'.repeat(P.meter);$('beats').hidden=$('tempo').hidden=x.k!=='play';$('mic').hidden=x.k!=='check';$('mic').textContent=mic?'Listening. Tap to stop':'Listen with microphone';$('mic').setAttribute('aria-pressed',!!mic);$('time').hidden=S.count!==null;$('back').disabled=S.i===0;$('back').style.opacity=S.i?1:.4;
-if(S.count!==null){$('tip').textContent='How many clean switches did you get?';const b=best()[x.c];g.innerHTML=`<div class="cnt"><div><button id="less" aria-label="One fewer">−</button><output id="num">${S.count}</output><button id="more" aria-label="One more">+</button></div><p>${b?'Your best is '+b+'.':'This is your first count for this pair.'}</p></div>`}
+$('beats').innerHTML='<i></i>'.repeat(P.meter);$('beats').hidden=$('tempo').hidden=x.k!=='play';$('mics').hidden=!hears(x);$('lvlBtn').hidden=!mic||S.count!==null;$('lvlBtn').textContent=P.showMic?'Hide level':'Show level';$('mic').textContent=mic?'Listening. Tap to stop':'Listen with microphone';$('mic').setAttribute('aria-pressed',!!mic);$('time').hidden=S.count!==null;$('back').disabled=S.i===0;$('back').style.opacity=S.i?1:.4;
+if(S.count!==null){$('tip').textContent=S.heard?`I heard ${S.heard}. Lower it if some weren't clean.`:'How many clean switches did you get?';const b=best()[x.c];g.innerHTML=`<div class="cnt"><div><button id="less" aria-label="One fewer">−</button><output id="num">${S.count}</output><button id="more" aria-label="One more">+</button></div><p>${b?'Your best is '+b+'.':'This is your first count for this pair.'}</p></div>`}
 else if(x.k==='tune')g.innerHTML='<div class="str">'+OPEN.map((m,i)=>`<button data-m="${m}">${NM[i]}<small>${['6th, thickest','5th','4th','3rd','2nd','1st, thinnest'][i]}</small></button>`).join('')+'</div>';
 else if(x.k==='check'){g.innerHTML=checkView(x.c);marks()}
-else if(x.k==='switch')g.innerHTML=x.c.split('-').map(c=>btn(c,'n')).join('');
+else if(x.k==='switch'){const p=x.c.split('-');if(mic){g.innerHTML=switchView(p);turn()}else g.innerHTML=p.map(c=>btn(c,'n')).join('')}
 else chord();paint()}
 function chord(){const q=SETS[P.set].prog;$('stage').innerHTML=btn(q[S.bar%q.length],'n')+btn(q[(S.bar+1)%q.length],'n next').replace(/([A-Za-z0-9]+)<\/button>$/,'Next: $1</button>')}
 let shown='';function paint(){const x=S.st[S.i],now=[S.i,S.on,S.count,S.lead>0?'Ready '+Math.ceil(S.lead):mmss(S.left)],id=now.join();if(id===shown)return;shown=id;$('time').textContent=now[3];
@@ -231,11 +248,11 @@ function beatReset(){if(S)S.base=S.bar;beat=-P.meter;nb=performance.now()+400;q=
 function pauseNow(){if(S&&S.on){S.on=false;save();closeMic();draw()}}
 function loop(){const n=performance.now(),dt=Math.min(1,(n-last)/1000);last=n;if(!S||!S.on||S.count!==null)return;const x=S.st[S.i];
 if(S.lead>0){const a=Math.ceil(S.lead);S.lead-=dt;if(Math.ceil(S.lead)<a)tick(0,S.lead<=0);return paint()}
-S.left-=dt;today().secs+=dt;if(mic&&x.k==='check'){if(S.clear){if(n-S.clear>900)return enter(S.i+1)}else hear(n)}
+S.left-=dt;today().secs+=dt;if(mic&&x.k==='switch')hear(n);if(mic&&x.k==='check'){if(S.clear){if(n-S.clear>900)return enter(S.i+1)}else hear(n)}
 if(x.k==='play'){while(nb<n+120){tick((nb-n)/1000,beat%P.meter===0);q.push([nb,beat++]);nb+=60000/P.bpm}
 while(q.length&&q[0][0]<=n){const b=q.shift()[1];document.querySelectorAll('#beats i').forEach((e,i)=>e.classList.toggle('on',i===(b+P.meter)%P.meter));
 $('tip').textContent=b<0?'Count in: '+(b+P.meter+1):x.p;if(b>=0){const r=S.base+Math.floor(b/P.meter);if(r!==S.bar){S.bar=r;chord()}}}}
-if(S.left<=0){if(!mic)chime();save();if(x.k==='switch'){S.count=days[key()]?.counts?.[x.c]||best()[x.c]||0;draw()}else enter(S.i+1);return}
+if(S.left<=0){if(!mic||x.k==='switch')chime();save();if(x.k==='switch'){S.heard=mic&&S.hits>1?S.hits-1:0;S.count=S.heard||days[key()]?.counts?.[x.c]||best()[x.c]||0;draw()}else enter(S.i+1);return}
 paint()}
 setInterval(loop,25);
 function finish(){const t=today();if(t.secs>=180)t.done=true;save();const m=Math.round(t.secs/60);S=null;closeMic();wake(false);home();show(false);$('blurb').textContent=t.done?`Session done. You've played ${m} minutes today.`:`You skipped most of that one, so today doesn't count yet.`}
@@ -248,9 +265,10 @@ else if(b.dataset.meter){P.meter=+b.dataset.meter;ls.set('chord-prefs',P);home()
 else if(id==='start')begin();else if(id==='end')quit();else if(!S){}
 else if(id==='slow')setBpm(P.bpm-5);else if(id==='fast')setBpm(P.bpm+5);
 else if(id==='less'||id==='more'){S.count=Math.max(0,S.count+(id==='more'?1:-1));$('num').textContent=S.count}
+else if(id==='lvlBtn'){P.showMic=!P.showMic;ls.set('chord-prefs',P);draw()}
 else if(id==='mic'){if(mic){P.listen=false;closeMic();S.msg='';draw()}else{P.listen=true;S.on=true;try{sessionStorage.setItem('chord-back',JSON.stringify({i:S.i,left:S.left,at:Date.now()}))}catch{}openMic()}ls.set('chord-prefs',P)}
 else if(id==='back')enter(S.i-1);else if(id==='skip')enter(S.i+1);
-else if(id==='pause'){if(S.count!==null){const c=today().counts,p=S.st[S.i].c;c[p]=Math.max(c[p]||0,S.count);save();enter(S.i+1)}else if(S.on)pauseNow();else{S.on=true;beatReset();last=performance.now();draw();if(wants())openMic()}}});
+else if(id==='pause'){if(S.count!==null){const c=today().counts,p=S.st[S.i].c;c[p]=Math.max(c[p]||0,S.count);save();enter(S.i+1)}else if(S.on)pauseNow();else{S.on=true;beatReset();last=performance.now();S.msg='';draw();if(wants())openMic()}}});
 $('bpm').oninput=e=>setBpm(+e.target.value);
 $('export').onclick=backup;$('import').onclick=()=>$('file').click();$('file').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
 $('click').onchange=e=>{P.click=e.target.checked;ls.set('chord-prefs',P)};

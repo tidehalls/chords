@@ -1,6 +1,6 @@
 // App files: network first, so a push shows up on the next launch; cache when offline or slow.
 // Fonts: cache first, since they never change.
-const CACHE = 'chords-v2';
+const CACHE = 'ebb-v1';
 const FILES = ['./', 'course.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k.startsWith('chords-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(ks => Promise.all(ks.filter(k => /^(chords|ebb)-/.test(k) && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

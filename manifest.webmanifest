@@ -1,7 +1,7 @@
 {
-  "name": "Daily chord practice",
-  "short_name": "Chords",
-  "description": "A guided daily practice session for beginner guitar chords.",
+  "name": "Ebb and Fret",
+  "short_name": "Ebb and Fret",
+  "description": "A daily guitar course: 10-minute sessions, lessons with goals, scales, jams and songs.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -10,7 +10,17 @@
   "background_color": "#1f6468",
   "theme_color": "#1f6468",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ]
 }

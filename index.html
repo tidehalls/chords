@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Chords</title>
+<title>Ebb and Fret</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="A daily guitar course: 10-minute sessions, lessons with goals, scales, jams and songs.">
 <meta name="theme-color" content="#1f6468">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Chords">
+<meta name="apple-mobile-web-app-title" content="Ebb and Fret">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Grenze+Gotisch:wght@700&display=swap">
 <style>
@@ -48,7 +48,7 @@ svg{display:block;width:100%;height:auto}
 @media(max-width:560px){.plan{flex-wrap:wrap}.plan li{flex:1 1 50%!important;border-bottom:2px solid var(--main)}}
 </style>
 <section class="band sea" id="head"><svg class="art" aria-hidden="true"><use href="#art"/></svg><div class="in hero" id="heroIn"><div>
-<p id="crumb" style="margin:0 0 6px"></p><h1 id="h1"></h1><p id="blurb"></p>
+<p style="margin:0 0 clamp(10px,2vw,20px);font:700 26px/1 'Grenze Gotisch','Pirata One',Georgia,serif;color:var(--sun)">Ebb and Fret</p><p id="crumb" style="margin:0 0 6px"></p><h1 id="h1"></h1><p id="blurb"></p>
 <button class="go" id="start">Start</button> <button id="about" style="text-decoration:underline;text-underline-offset:3px"></button></div>
 <div id="heroPic"></div></div></section>
 <ol class="plan" id="plan"></ol>
@@ -315,10 +315,10 @@ const today=()=>days[key()]??={secs:0,done:false,counts:{}};
 function save(){ls.set('chord-days',days)}
 function clean(o){const out={};if(o&&typeof o==='object')for(const k in o){if(!/^\d{4}-\d\d-\d\d$/.test(k)||!o[k])continue;const c={};for(const p in o[k].counts||{})if(/^[A-G][m5]?-[A-G][m5]?$/.test(p))c[p]=Math.max(0,Math.round(+o[k].counts[p])||0);out[k]={secs:Math.max(0,+o[k].secs||0),done:!!o[k].done,counts:c}}return out}
 function merge(a,b){const o={secs:Math.max(a.secs,b.secs),done:a.done||b.done,counts:{...b.counts}};for(const p in a.counts)o.counts[p]=Math.max(a.counts[p],o.counts[p]||0);return o}
-async function backup(){const f=new File([JSON.stringify({app:'chords',version:2,days,path},null,1)],`chords-backup-${key()}.json`,{type:'application/json'});
+async function backup(){const f=new File([JSON.stringify({app:'chords',version:2,days,path},null,1)],`ebb-and-fret-backup-${key()}.json`,{type:'application/json'});
 try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});$('backupNote').textContent='Backup shared.';return}}catch(e){if(e.name==='AbortError')return}
 const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);$('backupNote').textContent='Backup saved.'}
-async function restore(f){try{const j=JSON.parse(await f.text());if(j.app!=='chords')throw 0;const d=clean(j.days);for(const k in d)days[k]=days[k]?merge(days[k],d[k]):d[k];if(j.path){const o=cleanPath(j.path);for(const k of['done','seen','last'])path[k]={...o[k],...path[k]};for(const k in SONGS)path.songs[k]=path.songs[k].map((v,i)=>v||o.songs[k][i]);for(const k in SCALES)path.runs[k]=Math.max(path.runs[k],o.runs[k]);savePath()}save();home();$('backupNote').textContent=(n=>`Restored ${n} ${n===1?'day':'days'} of practice.`)(Object.keys(d).length)}catch{$('backupNote').textContent="That file isn't a chords backup."}}
+async function restore(f){try{const j=JSON.parse(await f.text());if(j.app!=='chords')throw 0;const d=clean(j.days);for(const k in d)days[k]=days[k]?merge(days[k],d[k]):d[k];if(j.path){const o=cleanPath(j.path);for(const k of['done','seen','last'])path[k]={...o[k],...path[k]};for(const k in SONGS)path.songs[k]=path.songs[k].map((v,i)=>v||o.songs[k][i]);for(const k in SCALES)path.runs[k]=Math.max(path.runs[k],o.runs[k]);savePath()}save();home();$('backupNote').textContent=(n=>`Restored ${n} ${n===1?'day':'days'} of practice.`)(Object.keys(d).length)}catch{$('backupNote').textContent="That file isn't an Ebb and Fret backup."}}
 
 const goalText=g=>g.say||(g.switch?`${g.n} clean ${pretty(g.switch)} switches in a minute`:`${SCALES[g.scale].name}, up and down without a wrong note`);
 const goalsOf=l=>l.song?SONGS[l.song].goals.map(say=>({say})):l.goals;

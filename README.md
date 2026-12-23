@@ -1,4 +1,4 @@
-# Chords
+# Ebb and Fret
 
 A 10-minute daily guitar course: 26 goal-based lessons that unlock daily drills, with chord changes, scales, jam backing and songs. It can listen through the microphone.
 

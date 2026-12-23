@@ -12,12 +12,14 @@
 :root{color-scheme:light dark;--bg:light-dark(#f1f2ec,#0f2023);--ink:light-dark(#14272a,#e8eeea);--soft:light-dark(#4d6466,#a3b9b8);--line:light-dark(#cfd8d3,#2a4447);--main:light-dark(#1f6468,#1a5357);--deep:light-dark(#164a4f,#123c41);--sun:#ff9c63;--mark:light-dark(#1f6468,#ff9c63)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-/* iPadOS fades about 30px past the safe area, so clear that too; stays 0 where there is no inset */
-:root{--inset:env(safe-area-inset-top,0px);--top:calc(var(--inset) + min(38px,var(--inset)*2))}
+/* As a home screen app, iPadOS fades about 32px into the page under the status bar and tints it with the body colour:
+   keep content clear of it, and make the body teal so the strip and fade match the app */
+:root{--inset:env(safe-area-inset-top,0px);--top:var(--inset)}
+:root.app{--top:calc(var(--inset) + 36px)}.app .art{-webkit-mask-image:linear-gradient(transparent 20px,#000 110px);mask-image:linear-gradient(transparent 20px,#000 110px)}
 [hidden]{display:none!important}
 html{background:var(--main);overscroll-behavior:none;-webkit-text-size-adjust:100%}
 body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}button{touch-action:manipulation}button:active{opacity:.75}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--main);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}#home{background:var(--bg)}
 h1,h2{font-family:"Grenze Gotisch","Pirata One",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
 h1{font-size:clamp(44px,8.5vw,68px);line-height:.95}h2{font-size:38px}
 .art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}p{margin:0}
@@ -29,7 +31,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-of
 .line{border:1.5px solid currentColor}
 svg{display:block;width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style>
+<script>if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)document.documentElement.classList.add('app')</script></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="art" viewBox="0 0 1000 560" preserveAspectRatio="xMaxYMax slice"><circle cx="740" cy="235" r="188" fill="#2f7d80"/><path d="M740 47a188 188 0 0 1 0 376a230 230 0 0 0 0-376" fill="#3b8f90"/><g fill="none" stroke="#8fc4bf" stroke-opacity=".34" stroke-width="2"><circle cx="740" cy="235" r="225" stroke-dasharray="none"/><circle cx="740" cy="235" r="262" stroke-dasharray="4 14"/><circle cx="740" cy="235" r="300" stroke-dasharray="none"/><circle cx="740" cy="235" r="345" stroke-dasharray="90 26"/><circle cx="740" cy="235" r="395" stroke-dasharray="none"/><circle cx="740" cy="235" r="450" stroke-dasharray="3 20"/><circle cx="740" cy="235" r="510" stroke-dasharray="none"/><path d="M802 -58L811 526L549 3L1012 361L440 239L1008 101L556 472z"/></g><g fill="#ff9c63"><circle cx="802" cy="-58" r="7"/><circle cx="1008" cy="101" r="7"/><circle cx="1012" cy="361" r="7"/><circle cx="811" cy="526" r="7"/><circle cx="556" cy="472" r="7"/><circle cx="440" cy="239" r="7"/><circle cx="549" cy="3" r="7"/></g><path d="M0 470L120 400 210 452 330 356 430 440 560 372 660 448 800 362 900 430 1000 380V560H0z" fill="#1a575c"/><path d="M330 356L430 440 380 560H290z M800 362L900 430 860 560H760z M120 400L210 452 180 560H90z" fill="#236c70"/><path d="M0 520L90 476 230 530 390 468 520 526 700 470 850 528 1000 474V560H0z" fill="#134247"/></symbol></svg>
 <main id="home">
 <style>

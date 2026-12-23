@@ -22,10 +22,14 @@ const RHYTHMS = {
   chug: { name: 'Palm-muted eighths', beats: 'DDDDDDDD', pm: true, say: 'Low E string only. Rest the side of your hand where the strings meet the bridge.' },
   alt: { name: 'Alternate picking', beats: 'DUDUDUDU', say: 'One open string. Down on the beat, up between. Small, even strokes.' },
   arp: { name: 'Picking across strings', beats: 'DDDDDD', say: 'Hold Em. Pick low E, G, B, high E, B, G, one string per count, and let them ring.' },
+  bend: { name: 'Slow bends', beats: 'D---D---', say: 'G string, 7th fret. Pick, push up to the pitch of the 9th fret by the next beat, then ease it down.' },
   seven: { name: 'Seven-count chug', beats: 'DDDDDDD', group: [2, 2, 3], pm: true, say: 'Count 1-2, 1-2, 1-2-3. Hit the first note of each group harder.' }
 };
 
 const SONGS = {
+  caravan: { t: 'Planet Caravan', a: 'Black Sabbath', q: 'Black Sabbath Planet Caravan', tune: 'Standard', style: 'Psychedelic metal',
+    note: 'Sabbath at their quietest. The chords drift between Em and D the whole way, so all your attention can go to the groove.',
+    goals: ['Loop Em and D without stopping', 'Strum it softly and evenly, all at one volume', 'Play along with the recording'] },
   horse: { t: 'A Horse with No Name', a: 'America', q: 'America Horse With No Name', tune: 'Standard', style: 'Folk rock',
     note: 'Two chords all the way through. The recording uses D6/9 where you play D. Plain D works while you settle in.',
     goals: ['Loop Em and D without stopping', 'Add the down, down-up, up-down-up strum', 'Play along with the recording'] },
@@ -52,7 +56,13 @@ const SONGS = {
     goals: ['Play the opening chord loop', 'Learn the first phrase of the melody', 'Play the chords along with the recording'] },
   skull: { t: 'Crystal Skull', a: 'Mastodon', q: 'Mastodon Crystal Skull', tune: 'Check the tab, usually tuned down', style: 'Prog metal',
     note: 'A real stretch goal. It leans on alternate picking and an unusual 6/8 feel. Take one riff at a time.',
-    goals: ['First riff at half speed', 'First riff at three-quarter speed', 'Two riffs back to back'] }
+    goals: ['First riff at half speed', 'First riff at three-quarter speed', 'Two riffs back to back'] },
+  cirice: { t: 'Cirice', a: 'Ghost', q: 'Ghost Cirice', tune: 'D standard (every string down two frets)', style: 'Doom and melodic metal',
+    note: 'The main riff borrows notes from more than one scale, so the hard part is remembering it. Learn it in short pieces.',
+    goals: ['Clean intro, letting the notes ring', 'Main riff at half speed, from memory', 'Rhythm guitar with the recording, solo aside'] },
+  cirsolo: { t: 'Cirice: the solo', a: 'Ghost', q: 'Ghost Cirice', tune: 'D standard (every string down two frets)', style: 'Lead guitar',
+    note: 'It starts around the four-minute mark. Work on one phrase a week. Tabbers note that the second solo is a synth, so the guitar one is your target.',
+    goals: ['First phrase at half speed, bends in tune', 'The whole solo at three-quarter speed', 'The whole song with the recording, solo included'] }
 };
 
 // Daily drills. Lessons unlock them, and "Today" rotates through whichever you did longest ago.
@@ -74,6 +84,7 @@ const DRILLS = {
   jamam: { name: 'Jam in A minor', steps: [['jam', 'am', 150]] },
   arp: { name: 'String crossing', steps: [['rhythm', 'arp', 120]] },
   seven: { name: 'Count in seven', steps: [['rhythm', 'seven', 90], ['play', ['E5', 'D5'], 60, { meter: 7 }]] },
+  bend: { name: 'Bends in tune', steps: [['rhythm', 'bend', 120]] },
   jamd: { name: 'Drop D jam', drop: true, steps: [['tune', 'drop', 40], ['jam', 'dm', 150]] }
 };
 
@@ -90,8 +101,8 @@ const COURSE = [
         goals: [{ switch: 'Em-Am', n: 20 }, { switch: 'Am-D', n: 15 }], steps: [['switch', 'Em-Am', 60], ['switch', 'Am-D', 60], ['switch', 'D-Em', 60], ['play', ['Em', 'Am', 'D', 'Em'], 120]], unlock: ['changes'] },
       { id: 'strum', name: 'Strum like a clock', pic: 'D', learn: ['Your strumming hand is the drummer. Keep it swinging down and up the whole time, even when it misses the strings on purpose.', 'If a chord change is late, let it be late. Never stop the hand.'],
         goals: [{ say: 'Two minutes of Em and D without stopping' }], steps: [['rhythm', 'down', 45], ['rhythm', 'folk', 90], ['play', ['Em', 'D'], 150, { bpm: 60 }]], unlock: ['strum'] },
-      { id: 's-horse', name: 'Song: A Horse with No Name', song: 'horse', pic: 'Em', learn: ['Your first full song back. Two chords and one strum, so all your attention can go to the groove.'],
-        steps: [['switch', 'D-Em', 60], ['rhythm', 'folk', 45], ['song', 'horse', 240]] }
+      { id: 's-caravan', name: 'Song: Planet Caravan', song: 'caravan', pic: 'Em', learn: ['Your first full song back, and it is Black Sabbath. Two chords you already know, played slow and hazy.', 'Playing softly is harder than playing loud. Keep the hand swinging and let the pick barely brush the strings.'],
+        steps: [['switch', 'D-Em', 60], ['rhythm', 'folk', 45, { bpm: 60 }], ['song', 'caravan', 240]] }
     ] },
   { id: 'm2', name: 'Riff engine', about: 'Power chords, palm muting and your first metal riff.',
     src: [['Guitar World: power chords', L_GW + 'power-chords'], ['Riffhard: easy metal riffs', 'https://www.riffhard.com/?p=39090'], ['MuseScore: power chord shapes', 'https://musescore.com/articles/materials/guitar/power-chords']],
@@ -154,7 +165,17 @@ const COURSE = [
         goals: [{ scale: 'dpent' }, { say: 'Found one riff worth keeping' }], steps: [['tune', 'drop', 40], ['scale', 'dpent', 90], ['jam', 'dm', 270]], unlock: ['jamd'] },
       { id: 's-sober', name: 'Song: Sober', song: 'sober', drop: true, pic: 'dpent', learn: ['Your first Tool song. Everything in it is something you have practiced: drop D, palm muting and patience.'],
         steps: [['tune', 'drop', 40], ['rhythm', 'chug', 45], ['song', 'sober', 300]] },
-      { id: 's-boss', name: 'Boss level', song: 'credits', extra: 'skull', pic: 'Em', learn: ['Opeth for the melodic side of you, Mastodon for the heavy side. Finish the Opeth goals to complete the course. Mastodon stays open as your next mountain.'],
+      { id: 's-boss', name: 'Boss level', song: 'credits', extra: 'skull', pic: 'Em', learn: ['Opeth for the melodic side of you, Mastodon for the heavy side. Finish the Opeth goals to open the last module, the one you asked for. Mastodon stays open as a side quest.'],
         steps: [['jam', 'em', 60], ['song', 'credits', 300]] }
+    ] },
+  { id: 'm7', name: 'Cirice', about: 'Your big one: Ghost, from the first riff to the solo.',
+    src: [['Total Guitar: riff of the month, Cirice', 'https://www.everand.com/article/450093809/Riff-Of-The-Month-Ghost-Cirice'], ['Guitar World: how to bend', L_GW + 'techniques/how-to-bend-guitar-strings'], ['Cirice solo tab, rated intermediate', 'https://tabs.ultimate-guitar.com/tab/ghost/cirice-tabs-1767999']],
+    lessons: [
+      { id: 'bend', name: 'Bends in tune', pic: 'apent', learn: ['The solo sings because of its bends, and a bend only sings if it lands on the note. This is the one skill the course has not covered yet.', 'Two minutes a day is plenty. Bends are hard on fingertips, so stop when they get sore.'],
+        goals: [{ say: 'Ten bends in a row that reach the target note' }], steps: [['rhythm', 'bend', 120, { bpm: 60 }], ['scale', 'apent', 90], ['jam', 'am', 150]], unlock: ['bend'] },
+      { id: 's-cirice', name: 'Song: Cirice, the riffs', song: 'cirice', pic: 'anat', learn: ['Ghost tune every string down two frets, to D standard. The shapes you know stay the same and everything sounds lower and heavier.', 'Spend as long here as you need. Knowing the riffs by heart is what frees you up for the solo.'],
+        steps: [['scale', 'anat', 60], ['tune', 'dstd', 75], ['rhythm', 'chug', 45], ['song', 'cirice', 300]] },
+      { id: 's-cirsolo', name: 'Song: Cirice, the solo', song: 'cirsolo', pic: 'apent', learn: ['This is the one you came for. Slow the tab down to half speed, loop two bars, and only add the next two when those feel boring.', 'Get the bends in tune before you get them fast.'],
+        steps: [['rhythm', 'bend', 90], ['tune', 'dstd', 60], ['song', 'cirsolo', 360]] }
     ] }
 ];

@@ -1,10 +1,11 @@
 # Chords
 
-A guided daily practice session for beginner guitar chords: tune up, check each chord, count switches between pairs, then play a progression with a metronome.
+A 10-minute daily guitar course: 26 goal-based lessons that unlock daily drills, with chord changes, scales, jam backing and songs. It can listen through the microphone.
 
 Plain HTML, CSS and JavaScript with no build step.
 
-- `index.html`: the whole app
+- `index.html`: the app
+- `course.js`: lessons, goals, scales, jams, drills and songs
 - `sw.js`: offline support. Loads the newest version when online and the saved copy when not
 - `manifest.webmanifest`, `icon-*.png`: home screen install
 

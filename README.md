@@ -1,6 +1,6 @@
 # Ebb and Fret
 
-A 10-minute daily guitar course: 29 goal-based lessons that unlock daily drills, with chord changes, scales, jam backing and songs. It listens through the microphone for clean notes, chord changes and strum timing.
+A 10-minute daily guitar course: 30 goal-based lessons that unlock daily drills, with chord changes, scales, jam backing and songs. It listens through the microphone for clean notes, chord changes and strum timing.
 
 Plain HTML, CSS and JavaScript with no build step.
 

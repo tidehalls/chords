@@ -72,7 +72,7 @@ function techFor(x) {
   if (x.k === 'check') return pow(x.c) ? 'quiet' : 'press';
   if (x.k === 'scale') return x.c === 'roots' ? 'shape' : x.c;
   if (x.k === 'jam') return 'jam';
-  if (x.k === 'song') return { horse: 'folk', iron: 'shape', sandman: 'chug', gold: 'folk', nothing: 'arp', law: 'chug', sober: 'drop', caravan: 'strum', cirice: 'chug', cirsolo: 'bend', credits: 'arp', skull: 'alt' }[x.c];
+  if (x.k === 'song') return { mid: 'folk', joy: 'folk', comeout: 'shape', sandman: 'chug', alone: 'folk', nutshell: 'arp', strangers: 'arp', stink: 'drop', conceive: 'strum', faith: 'chug', cirice: 'chug', cirsolo: 'bend' }[x.c];
   return x.k === 'tune' && x.c === 'drop' ? 'drop' : null;
 }
 

@@ -1,6 +1,6 @@
 // App files: network first, so a push shows up on the next launch; cache when offline or slow.
 // Fonts: cache first, since they never change.
-const CACHE = 'ebb-v2';
+const CACHE = 'ebb-v3';
 const FILES = ['./', 'course.js', 'technique.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
